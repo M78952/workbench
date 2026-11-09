@@ -4,7 +4,7 @@ Windows 桌面程序：文件分類目錄、BOM 物料導入與查詢、六種�
 
 ## 下載
 
-到 [Releases](../../releases) 下載 `工作臺-x.x.x-安裝版.exe`，雙擊安裝。
+到 [Releases](../../releases) 下載 `Workbench-x.x.x-Setup.exe`（工作臺安裝版），雙擊安裝。
 
 程序沒有數字簽名，第一次運行時 Windows 可能提示「Windows 已保護你的電腦」，點「更多信息」→「仍要運行」。
 
