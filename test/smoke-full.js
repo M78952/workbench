@@ -57,4 +57,32 @@ module.exports = async function run(win, app, mergeInto) {
   );
   const merge = { names: Object.values(m.out.files).map((f) => f.name), cats: m.out.config.files.cats.map((c) => c.id + ':' + c.name), n: m.n };
   console.log('SMOKEFULL ' + JSON.stringify({ out, err, onDisk, bomRowsOnDisk, firstRow, merge }));
+
+  // Folder entry: expands into its contents grouped by type; subfolders expand in place.
+  const root = path.join(app.getPath('userData'), 'Claude工作環境');
+  fs.mkdirSync(path.join(root, '方案'), { recursive: true });
+  for (const f of ['a.pdf', 'b.PDF', '報告.docx', '清單.xlsx', '數據.csv', 'note.txt', 'x.unknown', 'desktop.ini', '~$報告.docx']) fs.writeFileSync(path.join(root, f), 'x');
+  fs.writeFileSync(path.join(root, '方案', '圖.dwg'), 'x');
+  const js = JSON.stringify(root);
+  const folder = `(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));const o={};
+    document.querySelector('#f-add').click();await wait(100);
+    document.querySelector('#ff-loc').value=${js};document.querySelector('#ff-name').value='Claude工作環境';
+    document.querySelector('#file-form').requestSubmit();await wait(400);
+    const row=[...document.querySelectorAll('#f-list .fname')].find(n=>n.textContent.includes('Claude工作環境'));
+    o.isDirRow=row&&row.getAttribute('role')==='button';
+    row.click();await wait(500);
+    o.groups=[...document.querySelectorAll('.tree > .tgrp > .tgh')].map(b=>b.textContent.replace(/[▾▸]/g,'').trim());
+    o.items=document.querySelectorAll('.tree .titem').length;
+    o.bar=document.querySelector('.tbar span')&&document.querySelector('.tbar span').textContent;
+    const sub=[...document.querySelectorAll('.tree .tname.clickable')].find(n=>n.textContent.includes('方案'));
+    sub.click();await wait(500);
+    o.subItems=[...document.querySelectorAll('.tsub .tname')].map(n=>n.textContent);
+    const pdfHead=[...document.querySelectorAll('.tree > .tgrp > .tgh')].find(b=>b.textContent.includes('PDF'));
+    pdfHead.click();await wait(100);
+    o.afterCollapse=document.querySelectorAll('.tree .titem').length;
+    return o;})()`;
+  let fo, ferr;
+  try { fo = await win.webContents.executeJavaScript(folder); } catch (e) { ferr = String(e); }
+  console.log('SMOKEDIR ' + JSON.stringify({ fo, ferr }));
 };

@@ -63,6 +63,25 @@ fCount:['{n} 個文件','{n} 个文件','{n} files','{n} fichiers','{n} Dateien'
 fSortNew:['最近更新','最近更新','Recently updated','Récents','Zuletzt geändert','更新順'],
 fSortName:['按名稱','按名称','By name','Par nom','Nach Name','名前順'],
 fNeed:['請填寫文件名稱或路徑','请填写文件名称或路径','Enter a name or a path','Saisissez un nom ou un chemin','Name oder Pfad eingeben','名前またはパスを入力してください'],
+fExpand:['展開','展开','Expand','Déplier','Aufklappen','展開'],
+fCollapse:['收起','收起','Collapse','Replier','Zuklappen','折りたたむ'],
+fLoadingDir:['正在讀取文件夾…','正在读取文件夹…','Reading folder…','Lecture du dossier…','Ordner wird gelesen…','フォルダを読み込み中…'],
+fDirEmpty:['文件夾是空的','文件夹是空的','This folder is empty','Ce dossier est vide','Dieser Ordner ist leer','フォルダは空です'],
+fDirFail:['讀不了這個文件夾：{e}','读不了这个文件夹：{e}','Couldn’t read this folder: {e}','Lecture du dossier impossible : {e}','Ordner nicht lesbar: {e}','フォルダを読み込めません：{e}'],
+fDirTrunc:['只顯示前 {n} 項','只显示前 {n} 项','showing the first {n}','{n} premiers affichés','erste {n} angezeigt','先頭 {n} 件を表示'],
+fRefresh:['刷新','刷新','Refresh','Actualiser','Aktualisieren','更新'],
+fItems:['共 {n} 項','共 {n} 项','{n} items','{n} éléments','{n} Einträge','{n} 件'],
+g_dir:['文件夾','文件夹','Folders','Dossiers','Ordner','フォルダ'],
+g_pdf:['PDF','PDF','PDF','PDF','PDF','PDF'],
+g_word:['Word 文檔','Word 文档','Word documents','Documents Word','Word-Dokumente','Word 文書'],
+g_excel:['Excel 表格','Excel 表格','Spreadsheets','Tableurs','Tabellen','Excel 表'],
+g_ppt:['PPT 演示','PPT 演示','Presentations','Présentations','Präsentationen','プレゼン資料'],
+g_cad:['圖紙（CAD / Visio）','图纸（CAD / Visio）','Drawings (CAD / Visio)','Plans (CAO / Visio)','Zeichnungen (CAD / Visio)','図面（CAD / Visio）'],
+g_img:['圖片','图片','Images','Images','Bilder','画像'],
+g_zip:['壓縮包','压缩包','Archives','Archives','Archive','圧縮ファイル'],
+g_text:['文本','文本','Text files','Fichiers texte','Textdateien','テキスト'],
+g_video:['音頻視頻','音频视频','Audio & video','Audio et vidéo','Audio & Video','音声・動画'],
+g_other:['其他','其他','Other','Autres','Sonstige','その他'],
 bImport:['導入 Excel / CSV','导入 Excel / CSV','Import Excel / CSV','Importer Excel / CSV','Excel / CSV importieren','Excel / CSV を取り込む'],
 bAddRow:['手動添加','手动添加','Add manually','Ajouter manuellement','Manuell hinzufügen','手動で追加'],
 bEditRow:['編輯物料','编辑物料','Edit item','Modifier l’article','Position bearbeiten','部材を編集'],
@@ -183,7 +202,8 @@ const S={db:null,loading:true,
  files:[],cats:null,bomDocs:[],rows:[],batches:[],phrases:[],
  fCat:'all',fQ:'',fSort:'new',fForm:null,
  bQ:'',bSup:'',bProj:'',bBatch:'',bSort:{k:'date',d:-1},bLimit:200,bOpen:null,bPanel:null,imp:null,
- pCat:'all',pQ:'',pShow:new Set(LANGS.map(l=>l[0])),pForm:null,confirm:null};
+ pCat:'all',pQ:'',pShow:new Set(LANGS.map(l=>l[0])),pForm:null,confirm:null,
+ dirOpen:new Set(),dirCache:{},grpClosed:new Set(),grpLimit:{}};
 try{const v=JSON.parse(localStorage.getItem('tw-pshow')||'null');if(Array.isArray(v)&&v.length)S.pShow=new Set(v.filter(x=>x in LI))}catch(e){}
 
 const cats=()=>S.cats||DEFAULT_CATS;
@@ -264,11 +284,52 @@ function renderFiles(){
   if(!xs.length){$('#f-list').innerHTML=emptyBox(t('fEmpty'));return}
   const q=S.fQ;
   $('#f-list').innerHTML='<div class="flist">'+xs.map(f=>{const[ft,fc]=ftype(f);const conf=S.confirm==='file:'+f.id;
+    const isDir=ft==='DIR',open=isDir&&S.dirOpen.has(f.loc);
     return `<div class="frow"><span class="ft ${fc}">${ft}</span>
-      <div style="min-width:0"><div class="fname" title="${esc(f.name)}">${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
+      <div style="min-width:0"><div class="fname ${isDir?'clickable':''}" title="${esc(f.name)}" ${isDir?`data-act="dir-toggle" data-key="${esc(f.loc)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>${isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
         <div class="fsub">${S.fCat==='all'?`<span>${esc(catName(cmap[f.cat]))}</span>`:''}${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
       <div class="fact">${conf?`<button class="btn sm danger" data-act="file-del-yes" data-id="${esc(f.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:
-        `${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>`}).join('')+'</div>';
+        `${isDir?`<button class="btn sm ${open?'':'primary'}" data-act="dir-toggle" data-key="${esc(f.loc)}">${esc(open?t('fCollapse'):t('fExpand'))}</button>`:''}${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>${open?`<div class="tree">${dirTree(f.loc,1)}</div>`:''}`}).join('')+'</div>';
+}
+
+/* ---- folder contents, grouped by file type ---- */
+const TYPEG=[['dir',null],['pdf',/^pdf$/],['word',/^(docx?|docm|dotx?|rtf|odt|wps)$/],['excel',/^(xlsx?|xlsm|xlsb|csv|ods|et)$/],['ppt',/^(pptx?|pptm|ppsx?|odp|dps)$/],
+  ['cad',/^(dwg|dxf|dwf|vsdx?|vsd)$/],['img',/^(png|jpe?g|gif|bmp|webp|tiff?|svg|heic)$/],['zip',/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/],
+  ['text',/^(txt|md|log|json|xml|ini|cfg|conf|ya?ml)$/],['video',/^(mp4|mov|avi|mkv|wmv|mp3|wav|m4a|flac)$/],['other',null]];
+const BADGE={dir:['DIR','plain'],pdf:['PDF','bad'],word:['DOC','info'],excel:['XLS','ok'],ppt:['PPT','warn'],cad:['CAD','violet'],img:['IMG','plain'],zip:['ZIP','plain'],text:['TXT','plain'],video:['AV','plain'],other:['FILE','plain']};
+function typeOf(en){if(en.isDir)return 'dir';const m=en.name.toLowerCase().match(/\.([a-z0-9]{1,6})$/);const e=m?m[1]:'';for(const [g,re] of TYPEG)if(re&&re.test(e))return g;return 'other'}
+function fmtSize(b){if(b==null)return '';const u=['B','KB','MB','GB','TB'];let i=0;while(b>=1024&&i<u.length-1){b/=1024;i++}return (i?b.toFixed(b<10?1:0):b)+' '+u[i]}
+async function loadDir(p){
+  S.dirCache[p]={loading:true};
+  try{const r=await window.api.listDir(p);S.dirCache[p]=r&&r.ok?{entries:r.entries,truncated:r.truncated}:{error:(r&&r.reason)||'?'}}
+  catch(e){S.dirCache[p]={error:String(e&&e.message||e)}}
+  renderFiles();
+}
+function dirTree(p,depth){
+  const c=S.dirCache[p];
+  if(!c){loadDir(p);return `<div class="tnote">${esc(t('fLoadingDir'))}</div>`}
+  if(c.loading)return `<div class="tnote">${esc(t('fLoadingDir'))}</div>`;
+  if(c.error)return `<div class="tnote err">${esc(t('fDirFail',{e:c.error}))} <button class="btn sm ghost" data-act="dir-refresh" data-key="${esc(p)}">${esc(t('fRefresh'))}</button></div>`;
+  if(!c.entries.length)return `<div class="tnote">${esc(t('fDirEmpty'))}</div>`;
+  const groups={};c.entries.forEach(en=>{const g=typeOf(en);(groups[g]=groups[g]||[]).push(en)});
+  let h=depth===1?`<div class="tbar"><span>${esc(t('fItems',{n:c.entries.length}))}${c.truncated?' · '+esc(t('fDirTrunc',{n:c.truncated})):''}</span><button class="btn sm ghost" data-act="dir-refresh" data-key="${esc(p)}">${esc(t('fRefresh'))}</button></div>`:'';
+  for(const [g] of TYPEG){const xs=groups[g];if(!xs)continue;
+    xs.sort((a,b)=>a.name.localeCompare(b.name,lang,{numeric:true}));
+    const key=p+'|'+g,closed=S.grpClosed.has(key),lim=S.grpLimit[key]||100;
+    h+=`<div class="tgrp"><button class="tgh" data-act="grp-toggle" data-key="${esc(key)}" aria-expanded="${!closed}"><span class="chev">${closed?'▸':'▾'}</span>${esc(t('g_'+g))}<span class="n">${xs.length}</span></button>`;
+    if(!closed){h+=xs.slice(0,lim).map(en=>dirItem(en,depth)).join('');
+      if(xs.length>lim)h+=`<button class="btn sm ghost tmore" data-act="grp-more" data-key="${esc(key)}">${esc(t('more'))} (${xs.length-lim})</button>`}
+    h+='</div>';
+  }
+  return h;
+}
+function dirItem(en,depth){
+  const [b,bc]=BADGE[typeOf(en)];const open=en.isDir&&S.dirOpen.has(en.path);
+  return `<div class="titem"><span class="ft ${bc}">${b}</span>
+    <div class="tname ${en.isDir?'clickable':''}" title="${esc(en.path)}" ${en.isDir?`data-act="dir-toggle" data-key="${esc(en.path)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>${en.isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${esc(en.name)}</div>
+    <span class="tmeta mono">${en.isDir?'':fmtSize(en.size)}</span><span class="tmeta mono">${en.mtime?fmtDate(en.mtime):''}</span>
+    <span class="tact"><button class="btn sm" data-act="open" data-text="${esc(en.path)}">${esc(t('fOpen'))}</button><button class="btn sm ghost" data-act="copy" data-text="${esc(en.path)}">${esc(t('fCopyPath'))}</button></span></div>
+    ${open?`<div class="tsub">${depth<10?dirTree(en.path,depth+1):''}</div>`:''}`;
 }
 function catOptions(sel){return cats().map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(catName(c))}</option>`).join('')+`<option value="" ${!sel?'selected':''}>${esc(t('fUncat'))}</option>`}
 function renderFileForm(){
@@ -597,6 +658,10 @@ document.addEventListener('click',async e=>{
   switch(d.act){
     case 'copy':copyText(d.text);break;
     case 'open':openLoc(d.text);break;
+    case 'dir-toggle':if(S.dirOpen.has(d.key))S.dirOpen.delete(d.key);else S.dirOpen.add(d.key);renderFiles();break;
+    case 'dir-refresh':Object.keys(S.dirCache).forEach(k=>{if(k===d.key||k.startsWith(d.key.replace(/[\\/]+$/,'')+'\\')||k.startsWith(d.key.replace(/[\\/]+$/,'')+'/'))delete S.dirCache[k]});renderFiles();break;
+    case 'grp-toggle':if(S.grpClosed.has(d.key))S.grpClosed.delete(d.key);else S.grpClosed.add(d.key);renderFiles();break;
+    case 'grp-more':S.grpLimit[d.key]=(S.grpLimit[d.key]||100)+200;renderFiles();break;
     case 'unconfirm':S.confirm=null;renderData();break;
     case 'cat-add':S.confirm='cat-add';renderFiles();$('#catadd-name').focus();break;
     case 'cat-del':S.confirm='cat:'+id;renderFiles();break;
@@ -625,7 +690,7 @@ document.addEventListener('click',async e=>{
     case 'pform-close':S.pForm=null;renderPhraseForm();break;
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.r')){e.preventDefault();e.target.click()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.r,[role="button"]')){e.preventDefault();e.target.click()}});
 
 /* ================= start ================= */
 async function init(){

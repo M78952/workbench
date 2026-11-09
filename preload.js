@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('api', {
   exportData: () => ipcRenderer.invoke('export'),
   importData: () => ipcRenderer.invoke('import'),
   open: (p) => ipcRenderer.invoke('open', p),
+  listDir: (p) => ipcRenderer.invoke('listDir', p),
   copy: (s) => ipcRenderer.invoke('copy', s),
   openDataDir: () => ipcRenderer.invoke('openDataDir'),
 });

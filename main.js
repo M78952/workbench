@@ -95,12 +95,42 @@ ipcMain.handle('import', async () => {
   return { counts: n };
 });
 
+function normPath(p) {
+  p = String(p || '').trim().replace(/^"|"$/g, '');
+  if (/^file:\/\//i.test(p)) { try { p = decodeURIComponent(new URL(p).pathname.replace(/^\/([a-z]:)/i, '$1')); } catch (err) { /* keep as is */ } }
+  return p;
+}
+
+// List one folder level: names, sizes and dates. Hidden, system and Office lock files are skipped.
+const LIST_LIMIT = 3000;
+const SKIP_RE = /^(desktop\.ini|thumbs\.db|\.ds_store)$/i;
+ipcMain.handle('listDir', async (e, p) => {
+  p = normPath(p);
+  if (!p || /^[a-z][a-z0-9+.-]*:\/\//i.test(p)) return { ok: false, reason: 'not a folder' };
+  try {
+    const ents = (await fs.promises.readdir(p, { withFileTypes: true }))
+      .filter((d) => !d.name.startsWith('.') && !d.name.startsWith('~$') && !SKIP_RE.test(d.name));
+    const list = ents.slice(0, LIST_LIMIT);
+    const entries = await Promise.all(list.map(async (d) => {
+      const fp = path.join(p, d.name);
+      let st = null;
+      try { st = await fs.promises.stat(fp); } catch (err) { /* broken link or no access */ }
+      const isDir = st ? st.isDirectory() : d.isDirectory();
+      return { name: d.name, path: fp, isDir, size: st && !isDir ? st.size : null, mtime: st ? st.mtimeMs : null };
+    }));
+    return { ok: true, entries, truncated: ents.length > LIST_LIMIT ? LIST_LIMIT : 0 };
+  } catch (err) {
+    const reason = err.code === 'ENOENT' ? 'not found' : err.code === 'ENOTDIR' ? 'not a folder' : err.code === 'EPERM' || err.code === 'EACCES' ? 'no permission' : err.message;
+    return { ok: false, reason };
+  }
+});
+
 ipcMain.handle('open', async (e, p) => {
   p = String(p || '').trim().replace(/^"|"$/g, '');
   if (!p) return { ok: false, reason: 'empty' };
   if (/^https?:\/\//i.test(p)) { await shell.openExternal(p); return { ok: true }; }
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(p) && !/^file:\/\//i.test(p)) return { ok: false, reason: 'scheme' };
-  if (/^file:\/\//i.test(p)) { try { p = decodeURIComponent(new URL(p).pathname.replace(/^\/([a-z]:)/i, '$1')); } catch (err) { /* keep as is */ } }
+  p = normPath(p);
   if (EXEC_RE.test(p)) return { ok: false, reason: 'exec' };
   const err = await shell.openPath(p);
   return err ? { ok: false, reason: err } : { ok: true };
