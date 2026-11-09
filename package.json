@@ -1,7 +1,7 @@
 {
   "name": "workbench",
   "productName": "工作臺",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "工作臺：文件分類、BOM 物料、常用語",
   "main": "main.js",
   "private": true,

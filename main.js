@@ -156,8 +156,10 @@ function createWindow() {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: 'deny' };
   });
+  // The window only ever shows the app page; anything else (dropped files, links) is kept out.
   win.webContents.on('will-navigate', (ev, url) => {
-    if (!url.startsWith('file://')) { ev.preventDefault(); if (/^https?:\/\//i.test(url)) shell.openExternal(url); }
+    ev.preventDefault();
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 

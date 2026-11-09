@@ -34,19 +34,25 @@ saved:['已保存','已保存','Saved','Enregistré','Gespeichert','保存しま
 deleted:['已刪除','已删除','Deleted','Supprimé','Gelöscht','削除しました'],
 saveFail:['保存失敗，請檢查磁盤空間後再試','保存失败，请检查磁盘空间后再试','Couldn’t save. Check disk space and try again.','Échec de l’enregistrement. Vérifiez l’espace disque.','Speichern fehlgeschlagen. Speicherplatz prüfen.','保存できませんでした。ディスク容量を確認してください。'],
 more:['顯示更多','显示更多','Show more','Afficher plus','Mehr anzeigen','さらに表示'],
-fCats:['分類','分类','Categories','Catégories','Kategorien','カテゴリ'],
+fCats:['分組','分组','Groups','Groupes','Gruppen','グループ'],
+pCats:['分類','分类','Categories','Catégories','Kategorien','カテゴリ'],
+gRename:['改名','改名','Rename','Renommer','Umbenennen','名前を変更'],
+gAddHere:['添加到這個分組','添加到这个分组','Add to this group','Ajouter à ce groupe','Zu dieser Gruppe hinzufügen','このグループに追加'],
+gDropHere:['這個分組還是空的，點「＋」添加，或把條目拖到這裡','这个分组还是空的，点“＋”添加，或把条目拖到这里','This group is empty. Use “+”, or drag entries here.','Groupe vide. Utilisez « + » ou glissez des éléments ici.','Leere Gruppe. „+“ verwenden oder Einträge hierher ziehen.','空のグループです。「＋」で追加するか、ここにドラッグしてください。'],
+gDrag:['拖動可調整分組順序','拖动可调整分组顺序','Drag to reorder groups','Glisser pour réordonner','Zum Sortieren ziehen','ドラッグで並べ替え'],
+gMoved:['已移到「{name}」','已移到“{name}”','Moved to “{name}”','Déplacé vers « {name} »','Nach „{name}“ verschoben','「{name}」に移動しました'],
 fAll:['全部文件','全部文件','All files','Tous les fichiers','Alle Dateien','すべてのファイル'],
-fUncat:['未分類','未分类','Uncategorized','Sans catégorie','Ohne Kategorie','未分類'],
-fAddCat:['＋ 新增分類','＋ 新增分类','+ New category','+ Nouvelle catégorie','+ Neue Kategorie','＋ カテゴリ追加'],
-fCatPh:['分類名稱','分类名称','Category name','Nom de la catégorie','Kategoriename','カテゴリ名'],
-fDelCatQ:['刪除分類「{name}」？裡面的文件會變成未分類。','删除分类“{name}”？里面的文件会变成未分类。','Delete “{name}”? Its files become Uncategorized.','Supprimer « {name} » ? Ses fichiers passeront en « Sans catégorie ».','„{name}“ löschen? Die Dateien werden „Ohne Kategorie“.','「{name}」を削除しますか？中のファイルは未分類になります。'],
+fUncat:['未分組','未分组','Ungrouped','Sans groupe','Ohne Gruppe','未分類'],
+fAddCat:['＋ 新建分組','＋ 新建分组','+ New group','+ Nouveau groupe','+ Neue Gruppe','＋ グループを作成'],
+fCatPh:['分組名稱','分组名称','Group name','Nom du groupe','Gruppenname','グループ名'],
+fDelCatQ:['刪除分組「{name}」？裡面的條目會變成未分組。','删除分组“{name}”？里面的条目会变成未分组。','Delete group “{name}”? Its entries become Ungrouped.','Supprimer le groupe « {name} » ? Ses éléments passeront en « Sans groupe ».','Gruppe „{name}“ löschen? Die Einträge werden „Ohne Gruppe“.','グループ「{name}」を削除しますか？中の項目は未分類になります。'],
 fAdd:['新增文件','新增文件','Add file','Ajouter un fichier','Datei hinzufügen','ファイルを追加'],
 fEditT:['編輯文件','编辑文件','Edit file','Modifier le fichier','Datei bearbeiten','ファイルを編集'],
 fBulk:['批量添加','批量添加','Bulk add','Ajout groupé','Mehrere hinzufügen','一括追加'],
 fSearch:['搜索文件名、標籤、路徑','搜索文件名、标签、路径','Search name, tag or path','Rechercher nom, étiquette ou chemin','Name, Tag oder Pfad suchen','名前・タグ・パスで検索'],
 fName:['文件名稱','文件名称','File name','Nom du fichier','Dateiname','ファイル名'],
 fNameHint:['留空就用路徑最後一段','留空就用路径最后一段','Leave empty to use the end of the path','Vide : fin du chemin','Leer = Ende des Pfads','空欄ならパスの末尾を使用'],
-fCat:['分類','分类','Category','Catégorie','Kategorie','カテゴリ'],
+fCat:['分組','分组','Group','Groupe','Gruppe','グループ'],
 fTags:['標籤','标签','Tags','Étiquettes','Tags','タグ'],
 fTagsHint:['多個標籤用逗號分隔','多个标签用逗号分隔','Separate tags with commas','Séparez par des virgules','Mit Komma trennen','カンマ区切り'],
 fLoc:['鏈接或路徑','链接或路径','Link or path','Lien ou chemin','Link oder Pfad','リンクまたはパス'],
@@ -203,7 +209,9 @@ const S={db:null,loading:true,
  fCat:'all',fQ:'',fSort:'new',fForm:null,
  bQ:'',bSup:'',bProj:'',bBatch:'',bSort:{k:'date',d:-1},bLimit:200,bOpen:null,bPanel:null,imp:null,
  pCat:'all',pQ:'',pShow:new Set(LANGS.map(l=>l[0])),pForm:null,confirm:null,
- dirOpen:new Set(),dirCache:{},grpClosed:new Set(),grpLimit:{}};
+ dirOpen:new Set(),dirCache:{},grpClosed:new Set(),grpLimit:{},fClosed:new Set()};
+try{const v=JSON.parse(localStorage.getItem('tw-fclosed')||'null');if(Array.isArray(v))S.fClosed=new Set(v.map(String))}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('tw-fclosed',JSON.stringify([...S.fClosed]))}catch(e){}};
 try{const v=JSON.parse(localStorage.getItem('tw-pshow')||'null');if(Array.isArray(v)&&v.length)S.pShow=new Set(v.filter(x=>x in LI))}catch(e){}
 
 const cats=()=>S.cats||DEFAULT_CATS;
@@ -269,7 +277,7 @@ function renderFiles(){
   const count=id=>S.files.filter(f=>id==='all'?true:id==='_none'?!ids.has(f.cat):f.cat===id).length;
   const items=[['all',t('fAll')],...cats().map(c=>[c.id,catName(c),c])];
   if(count('_none'))items.push(['_none',t('fUncat')]);
-  $('#f-cats').innerHTML=items.map(([id,nm,c])=>{const conf=S.confirm==='cat:'+id;return `<div class="catrow"><button class="cat" data-fcat="${esc(id)}" aria-pressed="${S.fCat===id}"><span class="nm">${esc(nm)}</span><span class="n">${count(id)}</span></button>${c?`<button class="cat-x" data-act="cat-del" data-id="${esc(id)}" aria-label="${esc(t('del'))} ${esc(nm)}" title="${esc(t('del'))}">×</button>`:''}</div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('fDelCatQ',{name:nm}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
+  $('#f-cats').innerHTML=items.map(([id,nm,c])=>{const conf=S.confirm==='cat:'+id;return `<div class="catrow"><button class="cat" data-fcat="${esc(id)}" aria-pressed="${S.fCat===id}" ${id!=='all'?`data-drop-cat="${id==='_none'?'':esc(id)}"`:''}><span class="nm">${esc(nm)}</span><span class="n">${count(id)}</span></button>${c?`<button class="cat-x" data-act="cat-del" data-id="${esc(id)}" aria-label="${esc(t('del'))} ${esc(nm)}" title="${esc(t('del'))}">×</button>`:''}</div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('fDelCatQ',{name:nm}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
   $('#f-catadd').innerHTML=S.confirm==='cat-add'?`<form class="catadd" id="catadd-form"><input class="field" id="catadd-name" placeholder="${esc(t('fCatPh'))}" maxlength="40" required><button class="btn sm primary">${esc(t('save'))}</button></form>`:`<button class="cat" data-act="cat-add" style="color:var(--info)">${esc(t('fAddCat'))}</button>`;
   const tc={};S.files.forEach(f=>(f.tags||[]).forEach(x=>{tc[x]=(tc[x]||0)+1}));
   const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,16);
@@ -283,13 +291,40 @@ function renderFiles(){
   if(!S.files.length){$('#f-list').innerHTML=emptyBox(t('fEmptyAll'),`<button class="btn" data-act="f-bulk">${esc(t('fBulk'))}</button><button class="btn primary" data-act="f-add">${esc(t('fAdd'))}</button>`);return}
   if(!xs.length){$('#f-list').innerHTML=emptyBox(t('fEmpty'));return}
   const q=S.fQ;
-  $('#f-list').innerHTML='<div class="flist">'+xs.map(f=>{const[ft,fc]=ftype(f);const conf=S.confirm==='file:'+f.id;
+  // Groups in the user's order; "Ungrouped" last, only when something is in it.
+  const sec=S.fCat==='all'?cats().map(c=>({id:c.id,c})).concat(count('_none')?[{id:'',c:null}]:[])
+    :S.fCat==='_none'?[{id:'',c:null}]:[{id:S.fCat,c:cmap[S.fCat]}];
+  const inSec=(f,id)=>id===''?!ids.has(f.cat):f.cat===id;
+  let html='<div class="fgrps">';
+  for(const {id,c} of sec){
+    const fs=xs.filter(f=>inSec(f,id));
+    if(q&&!fs.length)continue;
+    const key=id||'_none',closed=!q&&S.fClosed.has(key),nm=c?catName(c):t('fUncat');
+    const ren=S.confirm==='gren:'+id,dconf=S.confirm==='gdel:'+id;
+    html+=`<section class="fgrp" data-drop-cat="${esc(id)}" ${id?`data-gsec="${esc(id)}"`:''}>
+      <div class="fgh ${closed?'closed':''}" ${id&&!ren?`draggable="true" data-gid="${esc(id)}" title="${esc(t('gDrag'))}"`:''}>
+        ${id?'<span class="grip" aria-hidden="true">⋮⋮</span>':'<span class="grip"></span>'}
+        ${ren?`<form class="gren" id="gren-form" data-id="${esc(id)}"><input class="field" id="gren-name" value="${esc(nm)}" maxlength="40" required><button class="btn sm primary">${esc(t('save'))}</button><button type="button" class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></form>`
+          :`<button class="fgt" data-act="fg-toggle" data-key="${esc(key)}" aria-expanded="${!closed}"><span class="chev">${closed?'▸':'▾'}</span>${esc(nm)}<span class="n">${fs.length}</span></button>`}
+        <span class="sp"></span>
+        ${dconf?`<span class="gq">${esc(t('fDelCatQ',{name:nm}))}</span><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`
+          :ren?'':`<span class="gact"><button class="btn sm ghost" data-act="g-add" data-id="${esc(id)}" title="${esc(t('gAddHere'))}">＋</button>${id?`<button class="btn sm ghost" data-act="g-ren" data-id="${esc(id)}">${esc(t('gRename'))}</button><button class="btn sm ghost" data-act="g-del" data-id="${esc(id)}">${esc(t('del'))}</button>`:''}</span>`}
+      </div>
+      ${closed?'':`<div class="fgb">${fs.length?fs.map(f=>fileRow(f,q)).join(''):`<div class="fgempty">${esc(t('gDropHere'))}</div>`}</div>`}
+    </section>`;
+  }
+  html+=S.confirm==='grp-add'?`<form class="catadd panel" id="grpadd-form"><input class="field" id="grpadd-name" placeholder="${esc(t('fCatPh'))}" maxlength="40" required><button class="btn sm primary">${esc(t('save'))}</button><button type="button" class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></form>`
+    :(S.fCat==='all'&&!q?`<button class="btn ghost gnew" data-act="grp-add">${esc(t('fAddCat'))}</button>`:'');
+  $('#f-list').innerHTML=html+'</div>';
+  const gi=$('#gren-name')||$('#grpadd-name');if(gi){gi.focus();gi.select()}
+}
+function fileRow(f,q){const[ft,fc]=ftype(f);const conf=S.confirm==='file:'+f.id;
     const isDir=ft==='DIR',open=isDir&&S.dirOpen.has(f.loc);
-    return `<div class="frow"><span class="ft ${fc}">${ft}</span>
+    return `<div class="frow" draggable="true" data-fid="${esc(f.id)}"><span class="ft ${fc}">${ft}</span>
       <div style="min-width:0"><div class="fname ${isDir?'clickable':''}" title="${esc(f.name)}" ${isDir?`data-act="dir-toggle" data-key="${esc(f.loc)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>${isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
-        <div class="fsub">${S.fCat==='all'?`<span>${esc(catName(cmap[f.cat]))}</span>`:''}${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
+        <div class="fsub">${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
       <div class="fact">${conf?`<button class="btn sm danger" data-act="file-del-yes" data-id="${esc(f.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:
-        `${isDir?`<button class="btn sm ${open?'':'primary'}" data-act="dir-toggle" data-key="${esc(f.loc)}">${esc(open?t('fCollapse'):t('fExpand'))}</button>`:''}${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>${open?`<div class="tree">${dirTree(f.loc,1)}</div>`:''}`}).join('')+'</div>';
+        `${isDir?`<button class="btn sm ${open?'':'primary'}" data-act="dir-toggle" data-key="${esc(f.loc)}">${esc(open?t('fCollapse'):t('fExpand'))}</button>`:''}${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>${open?`<div class="tree">${dirTree(f.loc,1)}</div>`:''}`;
 }
 
 /* ---- folder contents, grouped by file type ---- */
@@ -346,7 +381,7 @@ function renderFileForm(){
     $('#fb-text').addEventListener('input',upd);upd();$('#fb-text').focus();
     return;
   }
-  const f=F.id?S.files.find(x=>x.id===F.id)||{}:{cat:defCat};
+  const f=F.id?S.files.find(x=>x.id===F.id)||{}:{cat:F.cat!==undefined?F.cat:defCat};
   box.innerHTML=`<form class="panel" id="file-form"><h4>${esc(F.id?t('fEditT'):t('fAdd'))}</h4><div class="formgrid">
     <label class="wide">${esc(t('fLoc'))}<input class="field mono" id="ff-loc" value="${esc(f.loc||'')}" placeholder="${esc(t('fLocPh'))}"></label>
     <label>${esc(t('fName'))}<input class="field" id="ff-name" value="${esc(f.name||'')}" placeholder="${esc(t('fNameHint'))}"></label>
@@ -374,10 +409,15 @@ document.addEventListener('submit',async e=>{
     let n=0;const ok=await W(async()=>{for(const loc of lines){await S.db.collection('files').doc().set({name:baseName(loc)||loc,loc,cat,tags,note:'',at:Date.now()});n++}});
     if(ok){toast(t('fAdded',{n}));S.fForm=null;renderFileForm()}else if($('#fb-go'))$('#fb-go').disabled=false;
   }
-  if(id==='catadd-form'){e.preventDefault();
-    const nm=$('#catadd-name').value.trim();if(!nm)return;
+  if(id==='catadd-form'||id==='grpadd-form'){e.preventDefault();
+    const nm=$(id==='catadd-form'?'#catadd-name':'#grpadd-name').value.trim();if(!nm)return;
     const list=cats().map(c=>Object.assign({},c));const nid='c'+newId();list.push({id:nid,name:nm});
-    if(await W(()=>S.db.doc('config/files').set({cats:list}))){S.confirm=null;S.fCat=nid;renderFiles()}
+    if(await W(()=>S.db.doc('config/files').set({cats:list}))){S.confirm=null;if(id==='catadd-form')S.fCat=nid;renderFiles()}
+  }
+  if(id==='gren-form'){e.preventDefault();
+    const gid=e.target.dataset.id,nm=$('#gren-name').value.trim();if(!nm)return;
+    const list=cats().map(c=>c.id===gid?{id:c.id,name:nm}:Object.assign({},c));
+    if(await W(()=>S.db.doc('config/files').set({cats:list}),t('saved'))){S.confirm=null;renderFiles()}
   }
   if(id==='bom-form'){e.preventDefault();saveBomRow()}
   if(id==='imp-form'){e.preventDefault();doImport()}
@@ -658,6 +698,11 @@ document.addEventListener('click',async e=>{
   switch(d.act){
     case 'copy':copyText(d.text);break;
     case 'open':openLoc(d.text);break;
+    case 'fg-toggle':if(S.fClosed.has(d.key))S.fClosed.delete(d.key);else S.fClosed.add(d.key);saveClosed();renderFiles();break;
+    case 'g-add':S.fForm={mode:'one',cat:id};S.fClosed.delete(id||'_none');saveClosed();renderFileForm();$('#f-form').scrollIntoView({block:'nearest'});break;
+    case 'g-ren':S.confirm='gren:'+id;renderFiles();break;
+    case 'g-del':S.confirm='gdel:'+id;renderFiles();break;
+    case 'grp-add':S.confirm='grp-add';renderFiles();break;
     case 'dir-toggle':if(S.dirOpen.has(d.key))S.dirOpen.delete(d.key);else S.dirOpen.add(d.key);renderFiles();break;
     case 'dir-refresh':Object.keys(S.dirCache).forEach(k=>{if(k===d.key||k.startsWith(d.key.replace(/[\\/]+$/,'')+'\\')||k.startsWith(d.key.replace(/[\\/]+$/,'')+'/'))delete S.dirCache[k]});renderFiles();break;
     case 'grp-toggle':if(S.grpClosed.has(d.key))S.grpClosed.delete(d.key);else S.grpClosed.add(d.key);renderFiles();break;
@@ -691,6 +736,43 @@ document.addEventListener('click',async e=>{
   }
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.r,[role="button"]')){e.preventDefault();e.target.click()}});
+
+/* ---- drag: entries between groups, groups to reorder ---- */
+let drag=null;
+const clearMarks=()=>document.querySelectorAll('.dragover,.drop-before,.drop-after').forEach(el=>el.classList.remove('dragover','drop-before','drop-after'));
+document.addEventListener('dragstart',e=>{
+  const el=e.target&&e.target.closest?e.target:null;if(!el)return;
+  if(el.matches('.fgh[data-gid]'))drag={type:'group',id:el.dataset.gid,el:el.closest('.fgrp')};
+  else if(el.matches('.frow[data-fid]'))drag={type:'file',id:el.dataset.fid,el};
+  else return;
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag.id);
+  setTimeout(()=>drag&&drag.el.classList.add('dragging'),0);
+});
+document.addEventListener('dragover',e=>{
+  if(!drag){e.preventDefault();e.dataTransfer.dropEffect='none';return} // files dragged in from Explorer: never navigate away
+  clearMarks();
+  if(drag.type==='file'){const tg=e.target.closest('[data-drop-cat]');if(!tg)return;e.preventDefault();tg.classList.add('dragover')}
+  else{const tg=e.target.closest('.fgrp[data-gsec]');if(!tg||tg.dataset.gsec===drag.id)return;e.preventDefault();
+    const r=tg.getBoundingClientRect();tg.classList.add(e.clientY<r.top+Math.min(r.height/2,40)?'drop-before':'drop-after')}
+});
+document.addEventListener('drop',async e=>{
+  e.preventDefault();
+  if(!drag)return;
+  const d=drag;drag=null;
+  if(d.type==='file'){
+    const tg=e.target.closest('[data-drop-cat]');clearMarks();if(!tg)return;
+    const f=S.files.find(x=>x.id===d.id);const to=tg.dataset.dropCat;if(!f)return;
+    const ids=new Set(cats().map(c=>c.id));const from=ids.has(f.cat)?f.cat:'';if(from===to)return;
+    const c=cats().find(x=>x.id===to);
+    await W(()=>S.db.doc('files/'+f.id).update({cat:to}),t('gMoved',{name:c?catName(c):t('fUncat')}));
+  }else{
+    const tg=e.target.closest('.fgrp[data-gsec]');const before=tg&&tg.classList.contains('drop-before');clearMarks();if(!tg||tg.dataset.gsec===d.id)return;
+    const list=cats().map(c=>Object.assign({},c));const i=list.findIndex(c=>c.id===d.id);if(i<0)return;
+    const [moved]=list.splice(i,1);let j=list.findIndex(c=>c.id===tg.dataset.gsec);if(j<0)return;if(!before)j++;list.splice(j,0,moved);
+    await W(()=>S.db.doc('config/files').set({cats:list}));
+  }
+});
+document.addEventListener('dragend',()=>{drag=null;clearMarks();document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'))});
 
 /* ================= start ================= */
 async function init(){

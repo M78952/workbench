@@ -85,4 +85,41 @@ module.exports = async function run(win, app, mergeInto) {
   let fo, ferr;
   try { fo = await win.webContents.executeJavaScript(folder); } catch (e) { ferr = String(e); }
   console.log('SMOKEDIR ' + JSON.stringify({ fo, ferr }));
+
+  // Groups: create, drag an entry in, drag the group to the top, rename, collapse (remembered).
+  const groups = `(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));const o={};const $=s=>document.querySelector(s);
+    const names=()=>[...document.querySelectorAll('.fgt')].map(b=>b.textContent.replace(/[▾▸]/g,'').trim());
+    const sec=n=>[...document.querySelectorAll('.fgrp')].find(s=>{const b=s.querySelector('.fgt');return b&&b.textContent.includes(n)});
+    o.before=names().slice(0,3);
+    $('[data-act="grp-add"]').click();await wait(50);
+    $('#grpadd-name').value='Vibe Coding';$('#grpadd-form').requestSubmit();await wait(300);
+    o.afterAdd=names().slice(-1);
+    o.emptyHint=!!sec('Vibe Coding').querySelector('.fgempty');
+    const row=[...document.querySelectorAll('.frow')].find(r=>r.textContent.includes('合同.pdf'));
+    const dt=new DataTransfer();row.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));
+    const tg=sec('Vibe Coding');
+    tg.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    tg.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));
+    document.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await wait(300);
+    o.vibeHas=[...sec('Vibe Coding').querySelectorAll('.fname')].map(n=>n.textContent);
+    const vh=sec('Vibe Coding').querySelector('.fgh');
+    const dt2=new DataTransfer();vh.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt2}));
+    const first=$('.fgrp[data-gsec]');const r=first.getBoundingClientRect();
+    first.dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt2,clientX:r.left+5,clientY:r.top+2}));
+    first.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt2}));
+    document.dispatchEvent(new DragEvent('dragend',{bubbles:true}));await wait(300);
+    o.afterReorder=names().slice(0,3);
+    sec('Vibe Coding').querySelector('[data-act="g-ren"]').click();await wait(50);
+    $('#gren-name').value='Vibe Coding 項目';$('#gren-form').requestSubmit();await wait(300);
+    o.afterRename=names()[0];
+    sec('Vibe Coding 項目').querySelector('.fgt').click();await wait(100);
+    o.collapsed=!sec('Vibe Coding 項目').querySelector('.fgb');
+    o.remembered=localStorage.getItem('tw-fclosed');
+    o.sidebar=[...document.querySelectorAll('#f-cats .cat .nm')].map(n=>n.textContent).slice(0,3);
+    return o;})()`;
+  let go, gerr;
+  try { go = await win.webContents.executeJavaScript(groups); } catch (e) { gerr = String(e); }
+  let cfg = null; try { cfg = JSON.parse(fs.readFileSync(path.join(dataDir, 'config.json'), 'utf8')).files.cats.slice(0, 2).map((c) => typeof c.name === 'string' ? c.name : c.name['zh-TW']); } catch (e) { cfg = String(e); }
+  console.log('SMOKEGRP ' + JSON.stringify({ go, gerr, cfgFirstTwo: cfg }));
 };
