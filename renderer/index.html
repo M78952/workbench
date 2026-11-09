@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作臺</title>
+<style>
+/* Layout: top bar (name · three tabs · data and language controls); each tab is a category rail on the left and a working list on the right. */
+:root{
+  --bg:#F3F4F6; --surface:#FFFFFF; --surface-2:#F2F4F7; --line:#DDE1E7; --track:#E4E7EC;
+  --fg:#1A2130; --muted:#5D6778; --faint:#8C95A4;
+  --primary:#1E2A47; --on-primary:#FFFFFF; --sel:#E1E6F2; --hl:#FFF3C4;
+  --ok:#1D7D4F; --ok-soft:#DCF0E5; --warn:#B26A0E; --warn-soft:#FBECD3; --bad:#C0352A; --bad-soft:#F9DFDB;
+  --info:#2F57C9; --info-soft:#E2E8FA; --violet:#7044B8; --violet-soft:#EEE6FA;
+  --font-body:"Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Segoe UI",system-ui,sans-serif;
+  --font-data:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12161D; --surface:#1B212B; --surface-2:#222A35; --line:#2B3442; --track:#2A3340;
+  --fg:#E4E8EE; --muted:#9BA5B4; --faint:#6C7787;
+  --primary:#C9D4F2; --on-primary:#141A26; --sel:#28324A; --hl:#4A3F12;
+  --ok:#55C38F; --ok-soft:#173428; --warn:#E5A84E; --warn-soft:#382A14; --bad:#F2786B; --bad-soft:#3D1D1A;
+  --info:#8BA6FF; --info-soft:#1F2A4D; --violet:#B99AF0; --violet-soft:#2D2343;
+  color-scheme:dark}}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:14px;line-height:1.6}
+:lang(zh-CN){font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif}
+:lang(ja){font-family:"Yu Gothic UI","Meiryo UI","Meiryo","Hiragino Sans","Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.mono{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+.wrap{max-width:1380px;margin:0 auto;padding-left:20px;padding-right:20px}
+
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:54px;flex-wrap:wrap;padding-block:6px}
+.brand{font-weight:700;font-size:15.5px;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tabs a{padding:6px 14px;border-radius:7px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:14px}
+.tabs a:hover{background:var(--surface-2);color:var(--fg)}
+.tabs a[aria-current="page"]{background:var(--sel);color:var(--fg);font-weight:500}
+.dataops{margin-left:auto;display:flex;gap:6px;align-items:center}
+.langsel{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.langsel select{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 8px;font-size:13px}
+
+main{padding-block:16px 56px}
+.view{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.side{position:sticky;top:70px;display:flex;flex-direction:column;gap:14px}
+.side h3{font-size:12px;letter-spacing:.06em;color:var(--faint);margin:0 0 4px 10px;font-weight:500}
+.cats{display:flex;flex-direction:column;gap:1px}
+.cat{display:flex;align-items:center;gap:6px;border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;color:var(--muted);font-size:13.5px;width:100%}
+.cat:hover{background:var(--surface)}
+.cat[aria-pressed="true"]{background:var(--surface);color:var(--fg);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.cat .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .n{font-family:var(--font-data);font-size:11.5px;color:var(--faint)}
+.cat-x{border:0;background:none;color:var(--faint);padding:0 4px;font-size:15px;line-height:1;visibility:hidden}
+.catrow{display:flex;align-items:center}
+.catrow:hover .cat-x,.cat-x:focus-visible{visibility:visible}
+.catadd{display:flex;gap:6px;padding:4px 4px 0}
+.catadd input{flex:1;min-width:0}
+.tagcloud{display:flex;flex-wrap:wrap;gap:5px;padding:0 6px}
+.main{min-width:0;display:flex;flex-direction:column;gap:12px}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .search{flex:1 1 260px;min-width:0}
+.field,.search{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 10px;font-size:13.5px}
+textarea.field{resize:vertical;width:100%}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 13px;font-size:13.5px;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.ghost:hover{background:var(--surface-2);color:var(--fg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tag{display:inline-flex;align-items:center;border:0;background:var(--surface-2);color:var(--muted);border-radius:5px;padding:0 7px;font-size:12px;line-height:1.8;white-space:nowrap}
+button.tag:hover{background:var(--sel);color:var(--fg)}
+.pill{display:inline-flex;align-items:center;padding:0 7px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap;line-height:1.75}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.plain{background:var(--surface-2);color:var(--muted)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.panel h4{margin:0 0 10px;font-size:14px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.formgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.formgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);min-width:0}
+.formgrid label.wide{grid-column:1/-1}
+.formgrid .field{color:var(--fg);width:100%}
+.formfoot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.formfoot .hint{font-size:12px;color:var(--faint);margin-right:auto}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:36px 20px;text-align:center;color:var(--muted)}
+.empty .actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.count{font-size:12.5px;color:var(--faint)}
+
+.flist{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.frow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
+.frow:first-child{border-top:0}
+.ft{font-family:var(--font-data);font-size:10.5px;font-weight:600;border-radius:5px;text-align:center;padding:3px 0}
+.ft.bad{background:var(--bad-soft);color:var(--bad)} .ft.info{background:var(--info-soft);color:var(--info)} .ft.ok{background:var(--ok-soft);color:var(--ok)}
+.ft.warn{background:var(--warn-soft);color:var(--warn)} .ft.violet{background:var(--violet-soft);color:var(--violet)} .ft.plain{background:var(--surface-2);color:var(--muted)}
+.fname{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.floc{font-family:var(--font-data);font-size:12px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fsub{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--muted);margin-top:3px}
+.fact{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stats div{background:var(--surface);padding:10px 14px}
+.stats .k{font-size:12px;color:var(--muted)}
+.stats .v{font-family:var(--font-data);font-size:19px;font-weight:500;overflow-wrap:anywhere}
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+th button{all:unset;cursor:pointer}
+th button:focus-visible{outline:2px solid var(--info)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr.r{cursor:pointer}
+tbody tr.r:hover td{background:var(--surface-2)}
+tbody tr.open td{background:var(--sel)}
+td.n,th.n{text-align:right;font-family:var(--font-data);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.code{font-family:var(--font-data);font-size:12.5px;white-space:nowrap}
+td.clip{max-width:260px}
+.detail td{background:var(--surface-2);padding:14px 16px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px 18px;margin-bottom:12px}
+.dgrid div{min-width:0} .dgrid .k{font-size:11.5px;color:var(--faint)} .dgrid .v{overflow-wrap:anywhere}
+.hist{margin-top:6px}
+.hist table{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.hist tr.low td{background:var(--ok-soft)}
+.maptbl td{vertical-align:middle}
+.maptbl select{min-width:140px}
+details.cols{font-size:12.5px;color:var(--muted)}
+details.cols summary{cursor:pointer}
+mark{background:var(--hl);color:inherit;border-radius:2px}
+
+.langchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.langchips .lbl{font-size:12px;color:var(--faint);margin-right:2px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--sel);color:var(--fg);border-color:var(--sel)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column}
+.pcard .ph{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.pcard .ph .sp{flex:1}
+.pline{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 12px;border-top:1px solid var(--line)}
+.pline:first-of-type{border-top:0}
+.pline .l{font-size:11.5px;color:var(--faint);padding-top:2px}
+.pline .tx{overflow-wrap:anywhere;user-select:text}
+.pline.first .tx{font-weight:500;font-size:14.5px}
+.pline.missing .tx{color:var(--faint);font-style:italic}
+.cpy{border:0;background:none;color:var(--faint);padding:2px 4px;border-radius:5px;font-size:12px}
+.cpy:hover{background:var(--surface-2);color:var(--fg)}
+.pfoot{display:flex;align-items:center;gap:8px;padding:6px 12px 8px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);margin-top:auto}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:8px;font-size:13px;z-index:20;max-width:calc(100% - 32px)}
+
+@media (max-width:1050px){
+  .view{grid-template-columns:minmax(0,1fr)}
+  .side{position:static}
+  .cats{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .cat{width:auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+  .cat-x{display:none}
+  .side h3,.tagcloud,.side .tagh{display:none}
+  .formgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand" data-i="app"></div>
+    <nav class="tabs" aria-label="views">
+      <a href="#files" data-v="files" data-i="tabFiles"></a>
+      <a href="#bom" data-v="bom" data-i="tabBom"></a>
+      <a href="#phrases" data-v="phrases" data-i="tabPh"></a>
+    </nav>
+    <div class="dataops">
+      <button class="btn sm ghost" id="d-import" data-i="dImport"></button>
+      <button class="btn sm ghost" id="d-export" data-i="dExport"></button>
+      <button class="btn sm ghost" id="d-folder" data-i="dFolder"></button>
+    </div>
+    <label class="langsel"><span data-i="uiLang"></span><select id="lang"></select></label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-files">
+    <aside class="side">
+      <div><h3 data-i="fCats"></h3><div class="cats" id="f-cats"></div><div id="f-catadd"></div></div>
+      <div class="tagh"><h3 data-i="fTags"></h3><div class="tagcloud" id="f-tagcloud"></div></div>
+    </aside>
+    <div class="main">
+      <div class="toolbar">
+        <input class="search" id="f-q" type="search" data-ip="fSearch">
+        <select class="field" id="f-sort"><option value="new" data-i="fSortNew"></option><option value="name" data-i="fSortName"></option></select>
+        <button class="btn" id="f-bulk" data-i="fBulk"></button>
+        <button class="btn primary" id="f-add" data-i="fAdd"></button>
+      </div>
+      <div id="f-form"></div>
+      <div class="count" id="f-count"></div>
+      <div id="f-list"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-bom" hidden>
+    <aside class="side">
+      <div><h3 data-i="bBatches"></h3><div class="cats" id="b-batches"></div></div>
+    </aside>
+    <div class="main">
+      <div class="toolbar">
+        <input class="search" id="b-q" type="search" data-ip="bSearch">
+        <select class="field" id="b-sup"></select>
+        <select class="field" id="b-proj"></select>
+        <button class="btn" id="b-add" data-i="bAddRow"></button>
+        <button class="btn primary" id="b-imp" data-i="bImport"></button>
+        <input type="file" id="b-file" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+      <div class="stats" id="b-stats"></div>
+      <div id="b-panel"></div>
+      <div class="count" id="b-count"></div>
+      <div id="b-list"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-phrases" hidden>
+    <aside class="side">
+      <div><h3 data-i="fCats"></h3><div class="cats" id="p-cats"></div></div>
+    </aside>
+    <div class="main">
+      <div class="toolbar">
+        <input class="search" id="p-q" type="search" data-ip="pSearch">
+        <button class="btn primary" id="p-add" data-i="pAdd"></button>
+      </div>
+      <div class="langchips" id="p-langs"></div>
+      <div id="p-form"></div>
+      <div class="count" id="p-count"></div>
+      <div id="p-list"></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

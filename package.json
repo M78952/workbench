@@ -1,0 +1,46 @@
+{
+  "name": "workbench",
+  "productName": "工作臺",
+  "version": "1.0.0",
+  "description": "工作臺：文件分類、BOM 物料、常用語",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "postinstall": "node -e \"require('fs').mkdirSync('renderer/vendor',{recursive:true});require('fs').copyFileSync('node_modules/xlsx/dist/xlsx.full.min.js','renderer/vendor/xlsx.full.min.js')\"",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "xlsx": "0.18.5"
+  },
+  "build": {
+    "appId": "local.workbench.app",
+    "productName": "工作臺",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**",
+      "seed/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "工作臺-${version}-安裝版.${ext}"
+    },
+    "portable": {
+      "artifactName": "工作臺-${version}-免安裝版.${ext}"
+    }
+  }
+}

@@ -1,0 +1,641 @@
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ================= i18n ================= */
+const LANGS=[['zh-TW','繁體中文'],['zh-CN','简体中文'],['en','English'],['fr','Français'],['de','Deutsch'],['ja','日本語']];
+const LI=Object.fromEntries(LANGS.map((l,i)=>[l[0],i]));
+const D={
+app:['工作臺','工作台','Workbench','Espace de travail','Arbeitsplatz','ワークベンチ'],
+tabFiles:['文件分類','文件分类','Files','Fichiers','Dateien','ファイル'],
+tabBom:['BOM 物料','BOM 物料','BOM materials','Nomenclature (BOM)','Stückliste (BOM)','BOM 部材'],
+tabPh:['常用語','常用语','Phrasebook','Expressions','Redewendungen','定型文'],
+uiLang:['界面語言','界面语言','Language','Langue','Sprache','表示言語'],
+loading:['正在讀取數據…','正在读取数据…','Loading data…','Chargement…','Daten werden geladen…','読み込み中…'],
+dExport:['導出數據','导出数据','Export data','Exporter','Exportieren','書き出し'],
+dImport:['導入數據','导入数据','Import data','Importer','Importieren','読み込み'],
+dFolder:['數據文件夾','数据文件夹','Data folder','Dossier des données','Datenordner','データフォルダ'],
+dExported:['已導出到 {p}','已导出到 {p}','Exported to {p}','Exporté vers {p}','Exportiert nach {p}','{p} に書き出しました'],
+dImported:['已合併導入：文件 {f} 個、物料 {b} 行、常用語 {p} 條','已合并导入：文件 {f} 个、物料 {b} 行、常用语 {p} 条','Merged: {f} files, {b} BOM rows, {p} phrases','Fusionné : {f} fichiers, {b} lignes BOM, {p} expressions','Zusammengeführt: {f} Dateien, {b} BOM-Zeilen, {p} Redewendungen','統合しました：ファイル {f} 件、BOM {b} 行、定型文 {p} 件'],
+dImportBad:['這不是工作臺導出的數據文件','这不是工作台导出的数据文件','This isn’t a Workbench data file','Ce n’est pas un fichier de données de l’application','Keine Datendatei dieser Anwendung','このアプリのデータファイルではありません'],
+openFail:['打不開：{e}','打不开：{e}','Couldn’t open: {e}','Impossible d’ouvrir : {e}','Öffnen fehlgeschlagen: {e}','開けません：{e}'],
+noExec:['為安全起見，工作臺不會直接打開程序文件，請複製路徑後自行打開','为安全起见，工作台不会直接打开程序文件，请复制路径后自行打开','For safety, programs can’t be opened from here. Copy the path and open it yourself.','Par sécurité, les programmes ne s’ouvrent pas d’ici. Copiez le chemin.','Aus Sicherheitsgründen werden Programme nicht direkt geöffnet. Pfad kopieren.','安全のため、プログラムは直接開けません。パスをコピーしてください。'],
+save:['保存','保存','Save','Enregistrer','Speichern','保存'],
+cancel:['取消','取消','Cancel','Annuler','Abbrechen','キャンセル'],
+edit:['編輯','编辑','Edit','Modifier','Bearbeiten','編集'],
+del:['刪除','删除','Delete','Supprimer','Löschen','削除'],
+confirmDel:['確認刪除','确认删除','Confirm delete','Confirmer','Wirklich löschen','削除する'],
+copy:['複製','复制','Copy','Copier','Kopieren','コピー'],
+copied:['已複製','已复制','Copied','Copié','Kopiert','コピーしました'],
+all:['全部','全部','All','Tout','Alle','すべて'],
+saved:['已保存','已保存','Saved','Enregistré','Gespeichert','保存しました'],
+deleted:['已刪除','已删除','Deleted','Supprimé','Gelöscht','削除しました'],
+saveFail:['保存失敗，請檢查磁盤空間後再試','保存失败，请检查磁盘空间后再试','Couldn’t save. Check disk space and try again.','Échec de l’enregistrement. Vérifiez l’espace disque.','Speichern fehlgeschlagen. Speicherplatz prüfen.','保存できませんでした。ディスク容量を確認してください。'],
+more:['顯示更多','显示更多','Show more','Afficher plus','Mehr anzeigen','さらに表示'],
+fCats:['分類','分类','Categories','Catégories','Kategorien','カテゴリ'],
+fAll:['全部文件','全部文件','All files','Tous les fichiers','Alle Dateien','すべてのファイル'],
+fUncat:['未分類','未分类','Uncategorized','Sans catégorie','Ohne Kategorie','未分類'],
+fAddCat:['＋ 新增分類','＋ 新增分类','+ New category','+ Nouvelle catégorie','+ Neue Kategorie','＋ カテゴリ追加'],
+fCatPh:['分類名稱','分类名称','Category name','Nom de la catégorie','Kategoriename','カテゴリ名'],
+fDelCatQ:['刪除分類「{name}」？裡面的文件會變成未分類。','删除分类“{name}”？里面的文件会变成未分类。','Delete “{name}”? Its files become Uncategorized.','Supprimer « {name} » ? Ses fichiers passeront en « Sans catégorie ».','„{name}“ löschen? Die Dateien werden „Ohne Kategorie“.','「{name}」を削除しますか？中のファイルは未分類になります。'],
+fAdd:['新增文件','新增文件','Add file','Ajouter un fichier','Datei hinzufügen','ファイルを追加'],
+fEditT:['編輯文件','编辑文件','Edit file','Modifier le fichier','Datei bearbeiten','ファイルを編集'],
+fBulk:['批量添加','批量添加','Bulk add','Ajout groupé','Mehrere hinzufügen','一括追加'],
+fSearch:['搜索文件名、標籤、路徑','搜索文件名、标签、路径','Search name, tag or path','Rechercher nom, étiquette ou chemin','Name, Tag oder Pfad suchen','名前・タグ・パスで検索'],
+fName:['文件名稱','文件名称','File name','Nom du fichier','Dateiname','ファイル名'],
+fNameHint:['留空就用路徑最後一段','留空就用路径最后一段','Leave empty to use the end of the path','Vide : fin du chemin','Leer = Ende des Pfads','空欄ならパスの末尾を使用'],
+fCat:['分類','分类','Category','Catégorie','Kategorie','カテゴリ'],
+fTags:['標籤','标签','Tags','Étiquettes','Tags','タグ'],
+fTagsHint:['多個標籤用逗號分隔','多个标签用逗号分隔','Separate tags with commas','Séparez par des virgules','Mit Komma trennen','カンマ区切り'],
+fLoc:['鏈接或路徑','链接或路径','Link or path','Lien ou chemin','Link oder Pfad','リンクまたはパス'],
+fLocPh:['例如 \\\\NAS\\項目\\合同.pdf、D:\\資料\\圖紙.dwg 或 https://…','例如 \\\\NAS\\项目\\合同.pdf、D:\\资料\\图纸.dwg 或 https://…','e.g. \\\\NAS\\Project\\contract.pdf, D:\\Docs\\plan.dwg or https://…','ex. \\\\NAS\\Projet\\contrat.pdf, D:\\Docs\\plan.dwg ou https://…','z. B. \\\\NAS\\Projekt\\Vertrag.pdf, D:\\Doku\\Plan.dwg oder https://…','例：\\\\NAS\\案件\\契約.pdf、D:\\資料\\図面.dwg、https://…'],
+fNote:['備註','备注','Note','Remarque','Notiz','メモ'],
+fOpen:['打開','打开','Open','Ouvrir','Öffnen','開く'],
+fCopyPath:['複製路徑','复制路径','Copy path','Copier le chemin','Pfad kopieren','パスをコピー'],
+fEmptyAll:['還沒有登記文件。點「新增文件」逐個添加，或用「批量添加」一次貼入多個路徑。','还没有登记文件。点“新增文件”逐个添加，或用“批量添加”一次贴入多个路径。','No files yet. Use “Add file”, or “Bulk add” to paste many paths at once.','Aucun fichier. Utilisez « Ajouter un fichier » ou « Ajout groupé » pour coller plusieurs chemins.','Noch keine Dateien. „Datei hinzufügen“ oder mit „Mehrere hinzufügen“ viele Pfade auf einmal einfügen.','まだファイルがありません。「ファイルを追加」または「一括追加」で複数のパスを貼り付けてください。'],
+fEmpty:['沒有符合條件的文件','没有符合条件的文件','No matching files','Aucun fichier correspondant','Keine passenden Dateien','該当するファイルはありません'],
+fBulkHint:['每行一個鏈接或文件路徑，文件名自動取最後一段。','每行一个链接或文件路径，文件名自动取最后一段。','One link or path per line. The name is taken from the last part.','Un lien ou chemin par ligne. Le nom est tiré de la dernière partie.','Ein Link oder Pfad pro Zeile. Der Name wird aus dem letzten Teil übernommen.','1 行に 1 つのリンクまたはパス。名前は末尾から取得します。'],
+fBulkGo:['添加 {n} 個','添加 {n} 个','Add {n}','Ajouter {n}','{n} hinzufügen','{n} 件追加'],
+fAdded:['已添加 {n} 個文件','已添加 {n} 个文件','Added {n} files','{n} fichiers ajoutés','{n} Dateien hinzugefügt','{n} 件追加しました'],
+fCount:['{n} 個文件','{n} 个文件','{n} files','{n} fichiers','{n} Dateien','{n} 件'],
+fSortNew:['最近更新','最近更新','Recently updated','Récents','Zuletzt geändert','更新順'],
+fSortName:['按名稱','按名称','By name','Par nom','Nach Name','名前順'],
+fNeed:['請填寫文件名稱或路徑','请填写文件名称或路径','Enter a name or a path','Saisissez un nom ou un chemin','Name oder Pfad eingeben','名前またはパスを入力してください'],
+bImport:['導入 Excel / CSV','导入 Excel / CSV','Import Excel / CSV','Importer Excel / CSV','Excel / CSV importieren','Excel / CSV を取り込む'],
+bAddRow:['手動添加','手动添加','Add manually','Ajouter manuellement','Manuell hinzufügen','手動で追加'],
+bEditRow:['編輯物料','编辑物料','Edit item','Modifier l’article','Position bearbeiten','部材を編集'],
+bSearch:['搜索物料編碼、名稱、型號、供應商','搜索物料编码、名称、型号、供应商','Search code, name, model, supplier','Rechercher code, désignation, modèle, fournisseur','Code, Bezeichnung, Modell, Lieferant suchen','品番・品名・型番・仕入先で検索'],
+bRows:['物料條目','物料条目','Line items','Lignes','Positionen','明細数'],
+bAmount:['採購總額','采购总额','Total spend','Montant total','Gesamtbetrag','購入総額'],
+bSup:['供應商','供应商','Suppliers','Fournisseurs','Lieferanten','仕入先'],
+bModels:['不同型號','不同型号','Distinct models','Modèles distincts','Verschiedene Modelle','型番数'],
+bBatches:['導入批次','导入批次','Imports','Imports','Importe','取込バッチ'],
+bAllSup:['全部供應商','全部供应商','All suppliers','Tous les fournisseurs','Alle Lieferanten','すべての仕入先'],
+bAllProj:['全部項目','全部项目','All projects','Tous les projets','Alle Projekte','すべてのプロジェクト'],
+bAllBatch:['全部物料','全部物料','All materials','Tous les articles','Alle Materialien','すべての部材'],
+f_code:['物料編碼','物料编码','Material code','Code article','Materialnummer','品番'],
+f_name:['物料名稱','物料名称','Description','Désignation','Bezeichnung','品名'],
+f_model:['型號規格','型号规格','Model / spec','Modèle / spéc.','Modell / Spezifikation','型番・仕様'],
+f_brand:['品牌廠家','品牌厂家','Brand','Marque','Hersteller','メーカー'],
+f_unit:['單位','单位','Unit','Unité','Einheit','単位'],
+f_qty:['數量','数量','Qty','Qté','Menge','数量'],
+f_price:['單價','单价','Unit price','Prix unitaire','Einzelpreis','単価'],
+f_amount:['金額','金额','Amount','Montant','Betrag','金額'],
+f_currency:['幣種','币种','Currency','Devise','Währung','通貨'],
+f_supplier:['供應商','供应商','Supplier','Fournisseur','Lieferant','仕入先'],
+f_date:['採購日期','采购日期','Purchase date','Date d’achat','Bestelldatum','購入日'],
+f_po:['採購單號','采购单号','PO number','N° de commande','Bestellnummer','発注番号'],
+f_project:['項目','项目','Project','Projet','Projekt','プロジェクト'],
+f_note:['備註','备注','Note','Remarque','Notiz','メモ'],
+bEmpty:['還沒有物料數據。導入採購清單（Excel 或 CSV）後，就能按編碼、型號、供應商查詢。','还没有物料数据。导入采购清单（Excel 或 CSV）后，就能按编码、型号、供应商查询。','No materials yet. Import a purchase list (Excel or CSV) to search by code, model or supplier.','Aucun article. Importez une liste d’achats (Excel ou CSV) pour rechercher par code, modèle ou fournisseur.','Noch keine Materialien. Importieren Sie eine Einkaufsliste (Excel oder CSV), um nach Code, Modell oder Lieferant zu suchen.','部材データがありません。購入リスト（Excel / CSV）を取り込むと、品番・型番・仕入先で検索できます。'],
+bNoMatch:['沒有符合條件的物料','没有符合条件的物料','No matching materials','Aucun article correspondant','Keine passenden Materialien','該当する部材はありません'],
+bCols:['導入時能自動識別哪些列名？','导入时能自动识别哪些列名？','Which column headers are recognized?','Quels en-têtes sont reconnus ?','Welche Spaltenüberschriften werden erkannt?','どの列名が自動認識されますか？'],
+bMapTitle:['確認列對應','确认列对应','Match columns','Associer les colonnes','Spalten zuordnen','列の対応を確認'],
+bMapHint:['已自動識別 {n} 列，請檢查。不需要的列選「不導入」。','已自动识别 {n} 列，请检查。不需要的列选“不导入”。','{n} columns matched automatically. Check them; set unwanted ones to “Skip”.','{n} colonnes associées automatiquement. Vérifiez ; « Ignorer » pour les autres.','{n} Spalten automatisch zugeordnet. Bitte prüfen; nicht benötigte auf „Überspringen“.','{n} 列を自動で対応付けました。不要な列は「取り込まない」にしてください。'],
+bSrc:['文件中的列','文件中的列','Column in file','Colonne du fichier','Spalte in Datei','ファイルの列'],
+bField:['對應到','对应到','Maps to','Correspond à','Zuordnung','対応先'],
+bExample:['示例','示例','Example','Exemple','Beispiel','例'],
+bSkip:['不導入','不导入','Skip','Ignorer','Überspringen','取り込まない'],
+bPreview:['預覽（前 5 行）','预览（前 5 行）','Preview (first 5 rows)','Aperçu (5 premières lignes)','Vorschau (erste 5 Zeilen)','プレビュー（先頭 5 行）'],
+bBatchName:['批次名稱','批次名称','Import name','Nom de l’import','Importname','バッチ名'],
+bGo:['導入 {n} 行','导入 {n} 行','Import {n} rows','Importer {n} lignes','{n} Zeilen importieren','{n} 行を取り込む'],
+bNeedCol:['至少要對應「物料名稱」或「型號規格」其中一列','至少要对应“物料名称”或“型号规格”其中一列','Match at least the Description or Model column','Associez au moins Désignation ou Modèle','Mindestens Bezeichnung oder Modell zuordnen','品名または型番の列を少なくとも 1 つ対応付けてください'],
+bImported:['已導入 {n} 行','已导入 {n} 行','Imported {n} rows','{n} lignes importées','{n} Zeilen importiert','{n} 行を取り込みました'],
+bImporting:['正在導入…','正在导入…','Importing…','Import en cours…','Import läuft…','取り込み中…'],
+bParsing:['正在讀取文件…','正在读取文件…','Reading file…','Lecture du fichier…','Datei wird gelesen…','読み込み中…'],
+bParseFail:['讀不了這個文件，請確認是 .xlsx、.xls 或 .csv','读不了这个文件，请确认是 .xlsx、.xls 或 .csv','Couldn’t read this file. Use .xlsx, .xls or .csv.','Lecture impossible. Utilisez .xlsx, .xls ou .csv.','Datei nicht lesbar. Bitte .xlsx, .xls oder .csv verwenden.','読み込めません。.xlsx / .xls / .csv を使用してください。'],
+bNoRows:['這個工作表裡沒有數據','这个工作表里没有数据','This sheet has no data','Cette feuille est vide','Dieses Blatt enthält keine Daten','このシートにはデータがありません'],
+bSheet:['工作表','工作表','Sheet','Feuille','Blatt','シート'],
+bManual:['手動錄入','手动录入','Manual entries','Saisies manuelles','Manuelle Einträge','手動入力'],
+bShown:['顯示 {n} / {m} 條','显示 {n} / {m} 条','Showing {n} of {m}','{n} sur {m} affichées','{n} von {m} angezeigt','{m} 件中 {n} 件を表示'],
+bHistory:['同型號的採購記錄','同型号的采购记录','Purchases of the same model','Achats du même modèle','Käufe desselben Modells','同じ型番の購入履歴'],
+bLowest:['最低價','最低价','Lowest','Le moins cher','Günstigster','最安値'],
+bOnly:['只有這一條記錄','只有这一条记录','Only this record','Seul enregistrement','Nur dieser Eintrag','この 1 件のみ'],
+bDelBatchQ:['刪除「{name}」的 {n} 行？','删除“{name}”的 {n} 行？','Delete {n} rows from “{name}”?','Supprimer {n} lignes de « {name} » ?','{n} Zeilen aus „{name}“ löschen?','「{name}」の {n} 行を削除しますか？'],
+bDelBatch:['刪除這批','删除这批','Delete import','Supprimer l’import','Import löschen','バッチ削除'],
+pSearch:['搜索常用語（任意語言）','搜索常用语（任意语言）','Search phrases (any language)','Rechercher (toute langue)','Suchen (jede Sprache)','定型文を検索（どの言語でも）'],
+pAdd:['新增常用語','新增常用语','Add phrase','Ajouter une expression','Redewendung hinzufügen','定型文を追加'],
+pEditT:['編輯常用語','编辑常用语','Edit phrase','Modifier l’expression','Redewendung bearbeiten','定型文を編集'],
+pShow:['顯示語言','显示语言','Show','Afficher','Anzeigen','表示'],
+pHint:['不需要每種語言都填，可以之後再補。','不需要每种语言都填，可以之后再补。','You don’t need every language; fill in the rest later.','Inutile de remplir toutes les langues ; complétez plus tard.','Nicht alle Sprachen nötig; der Rest kann später ergänzt werden.','すべての言語を入力する必要はありません。後で追加できます。'],
+pNeedOne:['至少填寫一種語言','至少填写一种语言','Fill in at least one language','Remplissez au moins une langue','Mindestens eine Sprache ausfüllen','少なくとも 1 言語を入力してください'],
+pEmpty:['還沒有常用語，點「新增常用語」添加第一條。','还没有常用语，点“新增常用语”添加第一条。','No phrases yet. Use “Add phrase” to add the first one.','Aucune expression. Ajoutez la première.','Noch keine Redewendungen. Fügen Sie die erste hinzu.','定型文はまだありません。「定型文を追加」から追加してください。'],
+pNoMatch:['沒有找到相關常用語','没有找到相关常用语','No matching phrases','Aucune expression correspondante','Keine passenden Redewendungen','該当する定型文はありません'],
+pCount:['{n} 條','{n} 条','{n} phrases','{n} expressions','{n} Einträge','{n} 件'],
+pMissing:['（未填寫）','（未填写）','(not filled in)','(non renseigné)','(nicht ausgefüllt)','（未入力）'],
+cat_greet:['問候寒暄','问候寒暄','Greetings','Salutations','Begrüßung','あいさつ'],
+cat_site:['現場施工','现场施工','On site','Sur site','Vor Ort','現場作業'],
+cat_safety:['安全','安全','Safety','Sécurité','Sicherheit','安全'],
+cat_meeting:['會議溝通','会议沟通','Meetings','Réunions','Besprechungen','会議'],
+cat_email:['郵件','邮件','Email','E-mail','E-Mail','メール'],
+cat_logistics:['採購物流','采购物流','Purchasing & delivery','Achats et livraison','Einkauf & Lieferung','調達・物流'],
+cat_other:['其他','其他','Other','Autre','Sonstiges','その他'],
+};
+let lang=(()=>{try{const v=localStorage.getItem('tw-lang');if(v&&v in LI)return v}catch(e){}
+  const n=(navigator.language||'').toLowerCase();
+  if(n.startsWith('zh'))return /cn|sg|hans/.test(n)?'zh-CN':'zh-TW';
+  for(const c of ['en','fr','de','ja'])if(n.startsWith(c))return c;
+  return 'zh-TW'})();
+function t(k,v){const a=D[k];let s=a?(a[LI[lang]]||a[0]):k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s}
+const fmtDate=ms=>{if(!ms)return '';try{return new Intl.DateTimeFormat(lang,{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms))}catch(e){return new Date(ms).toISOString().slice(0,10)}};
+const fmtNum=(v,d=2)=>{if(v==null||v==='')return '';try{return new Intl.NumberFormat(lang,{maximumFractionDigits:d}).format(v)}catch(e){return String(v)}};
+
+/* ================= local store (same calls as the web version's shared db) ================= */
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function localDb(initial){
+  const data={files:{},config:{},bom:{},phrases:{}};
+  for(const c in data)if(initial&&initial[c]&&typeof initial[c]==='object')data[c]=initial[c];
+  const listeners={};
+  const notify=c=>(listeners[c]||[]).forEach(fn=>{try{fn()}catch(e){console.error(e)}});
+  const persist=async c=>{await window.api.save(c,data[c]);notify(c)};
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const snapDoc=(c,id)=>{const b=(data[c]||{})[id];return {id,exists:!!b,data:()=>b,metadata:{fromCache:false,hasPendingWrites:false}}};
+  const docRef=(c,id)=>({id,
+    set:async b=>{data[c][id]=clone(b);await persist(c)},
+    update:async b=>{if(!data[c][id])throw {code:'invalid_argument'};Object.assign(data[c][id],clone(b));await persist(c)},
+    delete:async()=>{delete data[c][id];await persist(c)},
+    onSnapshot:fn=>{const h=()=>fn(snapDoc(c,id));(listeners[c]=listeners[c]||[]).push(h);setTimeout(h,0);return()=>{}}});
+  return {
+    collection:c=>({doc:id=>docRef(c,id||newId()),
+      onSnapshot:fn=>{const h=()=>{const docs=Object.keys(data[c]).map(id=>snapDoc(c,id));fn({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}})};(listeners[c]=listeners[c]||[]).push(h);setTimeout(h,0);return()=>{}}}),
+    doc:p=>{const [c,id]=p.split('/');return docRef(c,id)},
+    replaceAll:fresh=>{for(const c in data){data[c]=fresh&&fresh[c]&&typeof fresh[c]==='object'?fresh[c]:{};notify(c)}},
+  };
+}
+
+/* ================= state ================= */
+const DEFAULT_CATS=[
+ {id:'tech',name:{'zh-TW':'技術方案','zh-CN':'技术方案',en:'Technical proposals',fr:'Propositions techniques',de:'Technische Konzepte',ja:'技術提案'}},
+ {id:'contract',name:{'zh-TW':'合同與商務','zh-CN':'合同与商务',en:'Contracts & commercial',fr:'Contrats et commercial',de:'Verträge & Kaufmännisches',ja:'契約・商務'}},
+ {id:'purchase',name:{'zh-TW':'採購與報價','zh-CN':'采购与报价',en:'Purchasing & quotes',fr:'Achats et devis',de:'Einkauf & Angebote',ja:'調達・見積'}},
+ {id:'drawing',name:{'zh-TW':'圖紙','zh-CN':'图纸',en:'Drawings',fr:'Plans',de:'Zeichnungen',ja:'図面'}},
+ {id:'test',name:{'zh-TW':'測試與驗收','zh-CN':'测试与验收',en:'Testing & acceptance',fr:'Essais et réception',de:'Tests & Abnahme',ja:'試験・検収'}},
+ {id:'standard',name:{'zh-TW':'規範與標準','zh-CN':'规范与标准',en:'Specs & standards',fr:'Normes et spécifications',de:'Normen & Vorgaben',ja:'規格・基準'}},
+ {id:'training',name:{'zh-TW':'培訓資料','zh-CN':'培训资料',en:'Training',fr:'Formation',de:'Schulung',ja:'研修資料'}},
+ {id:'minutes',name:{'zh-TW':'會議紀要','zh-CN':'会议纪要',en:'Meeting minutes',fr:'Comptes rendus',de:'Protokolle',ja:'議事録'}},
+];
+const PCATS=['greet','site','safety','meeting','email','logistics','other'];
+const FIELDS=['code','name','model','brand','unit','qty','price','amount','currency','supplier','date','po','project','note'];
+const NUMF=new Set(['qty','price','amount']);
+const S={db:null,loading:true,
+ files:[],cats:null,bomDocs:[],rows:[],batches:[],phrases:[],
+ fCat:'all',fQ:'',fSort:'new',fForm:null,
+ bQ:'',bSup:'',bProj:'',bBatch:'',bSort:{k:'date',d:-1},bLimit:200,bOpen:null,bPanel:null,imp:null,
+ pCat:'all',pQ:'',pShow:new Set(LANGS.map(l=>l[0])),pForm:null,confirm:null};
+try{const v=JSON.parse(localStorage.getItem('tw-pshow')||'null');if(Array.isArray(v)&&v.length)S.pShow=new Set(v.filter(x=>x in LI))}catch(e){}
+
+const cats=()=>S.cats||DEFAULT_CATS;
+const catName=c=>!c?t('fUncat'):typeof c.name==='string'?c.name:(c.name[lang]||c.name['zh-TW']||Object.values(c.name)[0]||'');
+
+async function W(fn,okMsg){
+  if(!S.db)return false;
+  try{await fn();if(okMsg)toast(okMsg);return true}
+  catch(e){console.error(e);toast(t('saveFail'));return false}
+}
+async function copyText(s){try{await window.api.copy(s);toast(t('copied'))}catch(e){toast(t('saveFail'))}}
+async function openLoc(p){
+  const r=await window.api.open(p).catch(e=>({ok:false,reason:String(e&&e.message||e)}));
+  if(r&&r.ok)return;
+  if(r&&r.reason==='exec')toast(t('noExec'));else toast(t('openFail',{e:(r&&r.reason)||''}));
+}
+
+/* ================= shell ================= */
+function applyStatic(){
+  document.documentElement.lang=lang;
+  document.title=t('app');
+  document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(el=>el.placeholder=t(el.dataset.ip));
+  $('#lang').innerHTML=LANGS.map(([c,l])=>`<option value="${c}" ${c===lang?'selected':''}>${l}</option>`).join('');
+}
+$('#lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('tw-lang',lang)}catch(err){}applyStatic();renderAll()});
+function setView(v){
+  if(!['files','bom','phrases'].includes(v))v='files';
+  ['files','bom','phrases'].forEach(x=>{$('#v-'+x).hidden=x!==v});
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+}
+window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+function renderData(){renderFiles();renderBom();renderPhrases()}
+function renderAll(){renderData();renderFileForm();renderBomPanel();renderPhraseForm()}
+const emptyBox=(msg,actions)=>`<div class="empty">${S.loading?esc(t('loading')):esc(msg)}${actions&&!S.loading?`<div class="actions">${actions}</div>`:''}</div>`;
+const hl=(s,q)=>{s=esc(s);if(!q)return s;const i=s.toLowerCase().indexOf(esc(q).toLowerCase());if(i<0)return s;const L=esc(q).length;return s.slice(0,i)+'<mark>'+s.slice(i,i+L)+'</mark>'+s.slice(i+L)};
+
+$('#d-export').onclick=async()=>{try{const p=await window.api.exportData();if(p)toast(t('dExported',{p}))}catch(e){toast(t('saveFail'))}};
+$('#d-import').onclick=async()=>{
+  try{const r=await window.api.importData();if(!r)return;
+    if(r.error){toast(t('dImportBad'));return}
+    const fresh=await window.api.load();S.db.replaceAll(fresh);
+    toast(t('dImported',{f:r.counts.f,b:r.counts.b,p:r.counts.p}));
+  }catch(e){toast(t('saveFail'))}
+};
+$('#d-folder').onclick=()=>window.api.openDataDir();
+
+/* ================= FILES ================= */
+function baseName(p){let s=String(p||'').trim().split(/[?#]/)[0].replace(/[\\/]+$/,'');s=s.split(/[\\/]/).pop()||s;try{s=decodeURIComponent(s)}catch(e){}return s}
+function ftype(f){const s=String(f.loc||f.name||'').toLowerCase().split(/[?#]/)[0];const m=s.match(/\.([a-z0-9]{1,5})$/);const e=m?m[1]:'';
+  if(e==='pdf')return['PDF','bad'];if(/^docx?$/.test(e))return['DOC','info'];if(/^(xlsx?|csv)$/.test(e))return['XLS','ok'];if(/^pptx?$/.test(e))return['PPT','warn'];
+  if(/^(dwg|dxf|vsdx?)$/.test(e))return[e.toUpperCase().slice(0,4),'violet'];if(/^(zip|rar|7z)$/.test(e))return['ZIP','plain'];if(/^(png|jpe?g|gif|webp|bmp)$/.test(e))return['IMG','plain'];
+  if(/^https?:/.test(s))return['LINK','info'];if(!e&&s)return['DIR','plain'];return['FILE','plain']}
+const isUrl=s=>/^https?:\/\//i.test(String(s||''));
+function fileMatches(f){
+  const ids=new Set(cats().map(c=>c.id));
+  if(S.fCat==='_none'){if(ids.has(f.cat))return false}else if(S.fCat!=='all'&&f.cat!==S.fCat)return false;
+  if(!S.fQ)return true;const q=S.fQ.toLowerCase();
+  return [f.name,f.loc,f.note,...(f.tags||[])].some(x=>String(x||'').toLowerCase().includes(q));
+}
+function renderFiles(){
+  const ids=new Set(cats().map(c=>c.id));
+  const count=id=>S.files.filter(f=>id==='all'?true:id==='_none'?!ids.has(f.cat):f.cat===id).length;
+  const items=[['all',t('fAll')],...cats().map(c=>[c.id,catName(c),c])];
+  if(count('_none'))items.push(['_none',t('fUncat')]);
+  $('#f-cats').innerHTML=items.map(([id,nm,c])=>{const conf=S.confirm==='cat:'+id;return `<div class="catrow"><button class="cat" data-fcat="${esc(id)}" aria-pressed="${S.fCat===id}"><span class="nm">${esc(nm)}</span><span class="n">${count(id)}</span></button>${c?`<button class="cat-x" data-act="cat-del" data-id="${esc(id)}" aria-label="${esc(t('del'))} ${esc(nm)}" title="${esc(t('del'))}">×</button>`:''}</div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('fDelCatQ',{name:nm}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
+  $('#f-catadd').innerHTML=S.confirm==='cat-add'?`<form class="catadd" id="catadd-form"><input class="field" id="catadd-name" placeholder="${esc(t('fCatPh'))}" maxlength="40" required><button class="btn sm primary">${esc(t('save'))}</button></form>`:`<button class="cat" data-act="cat-add" style="color:var(--info)">${esc(t('fAddCat'))}</button>`;
+  const tc={};S.files.forEach(f=>(f.tags||[]).forEach(x=>{tc[x]=(tc[x]||0)+1}));
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,16);
+  $('#f-tagcloud').innerHTML=top.map(([x,n])=>`<button class="tag" data-tag="${esc(x)}">#${esc(x)} <span class="mono" style="margin-left:3px;opacity:.7">${n}</span></button>`).join('');
+  $('#f-tagcloud').closest('.tagh').hidden=!top.length;
+
+  const xs=S.files.filter(fileMatches);
+  xs.sort(S.fSort==='name'?(a,b)=>String(a.name).localeCompare(String(b.name),lang):(a,b)=>(b.at||0)-(a.at||0));
+  $('#f-count').textContent=S.files.length?t('fCount',{n:xs.length}):'';
+  const cmap=Object.fromEntries(cats().map(c=>[c.id,c]));
+  if(!S.files.length){$('#f-list').innerHTML=emptyBox(t('fEmptyAll'),`<button class="btn" data-act="f-bulk">${esc(t('fBulk'))}</button><button class="btn primary" data-act="f-add">${esc(t('fAdd'))}</button>`);return}
+  if(!xs.length){$('#f-list').innerHTML=emptyBox(t('fEmpty'));return}
+  const q=S.fQ;
+  $('#f-list').innerHTML='<div class="flist">'+xs.map(f=>{const[ft,fc]=ftype(f);const conf=S.confirm==='file:'+f.id;
+    return `<div class="frow"><span class="ft ${fc}">${ft}</span>
+      <div style="min-width:0"><div class="fname" title="${esc(f.name)}">${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
+        <div class="fsub">${S.fCat==='all'?`<span>${esc(catName(cmap[f.cat]))}</span>`:''}${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
+      <div class="fact">${conf?`<button class="btn sm danger" data-act="file-del-yes" data-id="${esc(f.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:
+        `${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>`}).join('')+'</div>';
+}
+function catOptions(sel){return cats().map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(catName(c))}</option>`).join('')+`<option value="" ${!sel?'selected':''}>${esc(t('fUncat'))}</option>`}
+function renderFileForm(){
+  const F=S.fForm,box=$('#f-form');
+  if(!F){box.innerHTML='';return}
+  const defCat=S.fCat!=='all'&&S.fCat!=='_none'?S.fCat:(cats()[0]||{}).id;
+  if(F.mode==='bulk'){
+    box.innerHTML=`<form class="panel" id="bulk-form"><h4>${esc(t('fBulk'))}</h4><div class="formgrid">
+      <label class="wide">${esc(t('fBulkHint'))}<textarea class="field mono" id="fb-text" rows="6" placeholder="\\\\NAS\\...\\a.pdf&#10;D:\\...\\b.xlsx&#10;https://..."></textarea></label>
+      <label>${esc(t('fCat'))}<select class="field" id="fb-cat">${catOptions(defCat)}</select></label>
+      <label>${esc(t('fTags'))}<input class="field" id="fb-tags" placeholder="${esc(t('fTagsHint'))}"></label></div>
+      <div class="formfoot"><span class="hint"></span><button type="button" class="btn" data-act="form-close">${esc(t('cancel'))}</button><button class="btn primary" id="fb-go">${esc(t('fBulkGo',{n:0}))}</button></div></form>`;
+    const upd=()=>{const n=bulkLines().length;$('#fb-go').textContent=t('fBulkGo',{n});$('#fb-go').disabled=!n};
+    $('#fb-text').addEventListener('input',upd);upd();$('#fb-text').focus();
+    return;
+  }
+  const f=F.id?S.files.find(x=>x.id===F.id)||{}:{cat:defCat};
+  box.innerHTML=`<form class="panel" id="file-form"><h4>${esc(F.id?t('fEditT'):t('fAdd'))}</h4><div class="formgrid">
+    <label class="wide">${esc(t('fLoc'))}<input class="field mono" id="ff-loc" value="${esc(f.loc||'')}" placeholder="${esc(t('fLocPh'))}"></label>
+    <label>${esc(t('fName'))}<input class="field" id="ff-name" value="${esc(f.name||'')}" placeholder="${esc(t('fNameHint'))}"></label>
+    <label>${esc(t('fCat'))}<select class="field" id="ff-cat">${catOptions(f.cat)}</select></label>
+    <label>${esc(t('fTags'))}<input class="field" id="ff-tags" value="${esc((f.tags||[]).join(', '))}" placeholder="${esc(t('fTagsHint'))}"></label>
+    <label>${esc(t('fNote'))}<input class="field" id="ff-note" value="${esc(f.note||'')}"></label></div>
+    <div class="formfoot"><span class="hint"></span><button type="button" class="btn" data-act="form-close">${esc(t('cancel'))}</button><button class="btn primary">${esc(t('save'))}</button></div></form>`;
+  $('#ff-loc').focus();
+}
+const splitTags=s=>[...new Set(String(s||'').split(/[,，、;；]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean))];
+const bulkLines=()=>String(($('#fb-text')||{}).value||'').split(/\r?\n/).map(s=>s.trim().replace(/^"|"$/g,'')).filter(Boolean);
+document.addEventListener('submit',async e=>{
+  const id=e.target.id;
+  if(id==='file-form'){e.preventDefault();
+    const loc=$('#ff-loc').value.trim().replace(/^"|"$/g,'');const name=$('#ff-name').value.trim()||baseName(loc);
+    if(!name){toast(t('fNeed'));return}
+    const body={name,loc,cat:$('#ff-cat').value,tags:splitTags($('#ff-tags').value),note:$('#ff-note').value.trim(),at:Date.now()};
+    const F=S.fForm;
+    const ok=await W(()=>F.id?S.db.doc('files/'+F.id).update(body):S.db.collection('files').doc().set(body),t('saved'));
+    if(ok){S.fForm=null;renderFileForm()}
+  }
+  if(id==='bulk-form'){e.preventDefault();
+    const lines=bulkLines();if(!lines.length)return;
+    const cat=$('#fb-cat').value,tags=splitTags($('#fb-tags').value);$('#fb-go').disabled=true;
+    let n=0;const ok=await W(async()=>{for(const loc of lines){await S.db.collection('files').doc().set({name:baseName(loc)||loc,loc,cat,tags,note:'',at:Date.now()});n++}});
+    if(ok){toast(t('fAdded',{n}));S.fForm=null;renderFileForm()}else if($('#fb-go'))$('#fb-go').disabled=false;
+  }
+  if(id==='catadd-form'){e.preventDefault();
+    const nm=$('#catadd-name').value.trim();if(!nm)return;
+    const list=cats().map(c=>Object.assign({},c));const nid='c'+newId();list.push({id:nid,name:nm});
+    if(await W(()=>S.db.doc('config/files').set({cats:list}))){S.confirm=null;S.fCat=nid;renderFiles()}
+  }
+  if(id==='bom-form'){e.preventDefault();saveBomRow()}
+  if(id==='imp-form'){e.preventDefault();doImport()}
+  if(id==='ph-form'){e.preventDefault();savePhrase()}
+});
+$('#f-q').addEventListener('input',e=>{S.fQ=e.target.value.trim();renderFiles()});
+$('#f-sort').addEventListener('change',e=>{S.fSort=e.target.value;renderFiles()});
+$('#f-add').onclick=()=>{S.fForm={mode:'one'};renderFileForm()};
+$('#f-bulk').onclick=()=>{S.fForm={mode:'bulk'};renderFileForm()};
+
+/* ================= BOM ================= */
+const SYN={
+ code:['物料编码','物料編碼','物料号','物料號','物料代码','物料代碼','料号','料號','编码','編碼','编号','編號','partno','partnumber','pn','materialcode','materialno','itemcode','itemno','code','sku','品番'],
+ name:['物料名称','物料名稱','物料描述','名称','名稱','品名','描述','description','desc','materialname','itemname','name','itemdescription'],
+ model:['型号规格','型號規格','规格型号','規格型號','型号','型號','规格','規格','model','spec','specification','型番'],
+ brand:['品牌','厂家','廠家','厂商','廠商','制造商','製造商','生产厂家','生產廠家','brand','manufacturer','mfr','maker','メーカー'],
+ unit:['单位','單位','unit','uom'],
+ qty:['数量','數量','采购数量','採購數量','qty','quantity'],
+ price:['单价','單價','含税单价','含稅單價','采购单价','採購單價','unitprice','price','単価'],
+ amount:['金额','金額','总价','總價','总金额','總金額','小计','小計','amount','total','totalprice','totalamount'],
+ currency:['币种','幣種','币别','幣別','货币','貨幣','currency','curr'],
+ supplier:['供应商','供應商','供货商','供貨商','supplier','vendor','仕入先'],
+ date:['采购日期','採購日期','下单日期','下單日期','订单日期','訂單日期','日期','date','orderdate','podate','purchasedate'],
+ po:['采购单号','採購單號','订单号','訂單號','合同号','合同號','pono','ponumber','po','ordernumber','orderno'],
+ project:['项目','項目','项目名称','項目名稱','站点','站點','project','site'],
+ note:['备注','備註','说明','說明','remark','remarks','note','notes','comment'],
+};
+const normH=s=>String(s==null?'':s).toLowerCase().replace(/[\s_\-\.\/\\()（）#:：*\[\]【】]/g,'');
+const cjk=s=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(s);
+function guessField(h){const n=normH(h);if(!n)return '';
+  for(const f of FIELDS)if(SYN[f].includes(n))return f;
+  let best='',bl=0;for(const f of FIELDS)for(const s of SYN[f]){if((cjk(s)?s.length>=2:s.length>=3)&&n.includes(s)&&s.length>bl){best=f;bl=s.length}}
+  return best}
+function num(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;const s=String(v).replace(/[,\s¥￥$€£]|元|RMB|CNY|USD|EUR/gi,'');if(s==='')return null;const n=Number(s);return isFinite(n)?n:null}
+function dateStr(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+  if(typeof v==='number'&&v>20000&&v<80000&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);if(d)return d.y+'-'+String(d.m).padStart(2,'0')+'-'+String(d.d).padStart(2,'0')}
+  return String(v).trim();
+}
+function cellStr(v){if(v==null)return '';if(v instanceof Date)return dateStr(v);return String(v).trim()}
+function rowToObj(r,map){const o={};map.forEach((f,i)=>{if(!f)return;const v=r[i];
+  if(NUMF.has(f)){const n=num(v);if(n!=null)o[f]=n}else if(f==='date'){const d=dateStr(v);if(d)o[f]=d}else{const s=cellStr(v);if(s)o[f]=s.slice(0,500)}});return o}
+const amountOf=r=>r.amount!=null?r.amount:(r.qty!=null&&r.price!=null?Math.round(r.qty*r.price*100)/100:null);
+const modelKey=r=>normH(r.model||'')||normH(r.code||'');
+
+function buildBom(){
+  const rows=[],bm={};
+  S.bomDocs.forEach(d=>{const b=d.batch||d.id;
+    if(!bm[b])bm[b]={id:b,name:d.name||'',manual:b==='manual',at:d.at||0,docs:[],n:0};
+    const B=bm[b];B.docs.push(d.id);B.at=Math.max(B.at,d.at||0);
+    (d.rows||[]).forEach((r,i)=>{rows.push(Object.assign({},r,{_d:d.id,_i:i,_b:b,_k:d.id+':'+i}));B.n++})});
+  S.rows=rows;S.batches=Object.values(bm).sort((a,b)=>b.at-a.at);
+}
+const batchName=B=>B?(B.manual?t('bManual'):B.name):'';
+function bomFiltered(){
+  const q=S.bQ.toLowerCase();
+  return S.rows.filter(r=>{
+    if(S.bBatch&&r._b!==S.bBatch)return false;
+    if(S.bSup&&(r.supplier||'')!==S.bSup)return false;
+    if(S.bProj&&(r.project||'')!==S.bProj)return false;
+    if(!q)return true;
+    return ['code','name','model','brand','supplier','po','project','note'].some(f=>String(r[f]||'').toLowerCase().includes(q));
+  });
+}
+function renderBom(){
+  const bmap=Object.fromEntries(S.batches.map(B=>[B.id,B]));
+  if(S.bBatch&&!bmap[S.bBatch])S.bBatch='';
+  $('#b-batches').innerHTML=`<div class="catrow"><button class="cat" data-bb="" aria-pressed="${!S.bBatch}"><span class="nm">${esc(t('bAllBatch'))}</span><span class="n">${S.rows.length}</span></button></div>`+
+    S.batches.map(B=>{const conf=S.confirm==='batch:'+B.id;return `<div class="catrow"><button class="cat" data-bb="${esc(B.id)}" aria-pressed="${S.bBatch===B.id}" title="${esc(batchName(B))}"><span class="nm">${esc(batchName(B))}<br><span class="mono" style="font-size:11px;color:var(--faint)">${fmtDate(B.at)}</span></span><span class="n">${B.n}</span></button><button class="cat-x" data-act="batch-del" data-id="${esc(B.id)}" title="${esc(t('bDelBatch'))}" aria-label="${esc(t('bDelBatch'))}">×</button></div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('bDelBatchQ',{name:batchName(B),n:B.n}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="batch-del-yes" data-id="${esc(B.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
+  const uniq=f=>[...new Set(S.rows.map(r=>r[f]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),lang));
+  const sups=uniq('supplier'),projs=uniq('project');
+  if(S.bSup&&!sups.includes(S.bSup))S.bSup='';if(S.bProj&&!projs.includes(S.bProj))S.bProj='';
+  $('#b-sup').innerHTML=`<option value="">${esc(t('bAllSup'))}</option>`+sups.map(s=>`<option ${s===S.bSup?'selected':''}>${esc(s)}</option>`).join('');
+  $('#b-proj').innerHTML=`<option value="">${esc(t('bAllProj'))}</option>`+projs.map(s=>`<option ${s===S.bProj?'selected':''}>${esc(s)}</option>`).join('');
+  $('#b-sup').hidden=!sups.length;$('#b-proj').hidden=!projs.length;
+  const xs=bomFiltered();
+  const tot={};xs.forEach(r=>{const a=amountOf(r);if(a!=null){const c=r.currency||'';tot[c]=(tot[c]||0)+a}});
+  const totStr=Object.entries(tot).map(([c,v])=>fmtNum(v)+(c?' '+c:'')).join(' · ')||'—';
+  const supN=new Set(xs.map(r=>r.supplier).filter(Boolean)).size;
+  const modN=new Set(xs.map(modelKey).filter(Boolean)).size;
+  $('#b-stats').innerHTML=`<div><div class="k">${esc(t('bRows'))}</div><div class="v">${fmtNum(xs.length,0)}</div></div><div><div class="k">${esc(t('bAmount'))}</div><div class="v" style="font-size:${totStr.length>18?15:19}px">${esc(totStr)}</div></div><div><div class="k">${esc(t('bSup'))}</div><div class="v">${supN}</div></div><div><div class="k">${esc(t('bModels'))}</div><div class="v">${modN}</div></div>`;
+  $('#b-stats').hidden=!S.rows.length;
+  if(!S.rows.length){$('#b-count').textContent='';$('#b-list').innerHTML=emptyBox(t('bEmpty'),`<button class="btn" data-act="b-add">${esc(t('bAddRow'))}</button><button class="btn primary" data-act="b-imp">${esc(t('bImport'))}</button>`)+colsHelp();return}
+  const {k,d}=S.bSort;
+  const val=r=>k==='amount'?amountOf(r):r[k];
+  xs.sort((a,b)=>{const x=val(a),y=val(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),lang,{numeric:true}))*d});
+  const shown=xs.slice(0,S.bLimit);
+  $('#b-count').textContent=t('bShown',{n:shown.length,m:xs.length});
+  if(!xs.length){$('#b-list').innerHTML=emptyBox(t('bNoMatch'));return}
+  const cols=['code','name','model','brand','qty','price','amount','supplier','date','project'];
+  const q=S.bQ;
+  const th=c=>`<th class="${NUMF.has(c)?'n':''}"><button data-sort="${c}">${esc(t('f_'+c))}${S.bSort.k===c?(S.bSort.d>0?' ↑':' ↓'):''}</button></th>`;
+  let html=`<div class="tblwrap"><table><thead><tr>${cols.map(th).join('')}</tr></thead><tbody>`;
+  shown.forEach(r=>{const open=S.bOpen===r._k;
+    html+=`<tr class="r ${open?'open':''}" data-row="${esc(r._k)}" tabindex="0" aria-expanded="${open}">
+      <td class="code">${hl(r.code||'',q)}</td><td class="clip">${hl(r.name||'',q)}</td><td class="clip">${hl(r.model||'',q)}</td><td>${hl(r.brand||'',q)}</td>
+      <td class="n">${r.qty!=null?fmtNum(r.qty)+(r.unit?' '+esc(r.unit):''):''}</td><td class="n">${r.price!=null?fmtNum(r.price):''}${r.currency&&r.price!=null?' <span style="color:var(--faint)">'+esc(r.currency)+'</span>':''}</td><td class="n">${amountOf(r)!=null?fmtNum(amountOf(r)):''}</td>
+      <td>${hl(r.supplier||'',q)}</td><td class="mono" style="white-space:nowrap;font-size:12.5px">${esc(r.date||'')}</td><td>${hl(r.project||'',q)}</td></tr>`;
+    if(open)html+=`<tr class="detail"><td colspan="${cols.length}">${rowDetail(r)}</td></tr>`;
+  });
+  html+='</tbody></table></div>';
+  if(xs.length>shown.length)html+=`<div style="text-align:center;margin-top:10px"><button class="btn" data-act="b-more">${esc(t('more'))}</button></div>`;
+  $('#b-list').innerHTML=html;
+}
+function colsHelp(){return `<details class="cols" style="margin-top:10px"><summary>${esc(t('bCols'))}</summary><div class="dgrid" style="margin-top:8px">${FIELDS.map(f=>`<div><div class="k">${esc(t('f_'+f))}</div><div class="v" style="font-size:12px">${SYN[f].filter(s=>cjk(s)).slice(0,3).concat(SYN[f].filter(s=>!cjk(s)).slice(0,3)).map(esc).join(' / ')}</div></div>`).join('')}</div></details>`}
+function rowDetail(r){
+  const B=S.batches.find(b=>b.id===r._b);
+  const conf=S.confirm==='row:'+r._k;
+  let h=`<div class="dgrid">${FIELDS.filter(f=>f!=='amount').map(f=>`<div><div class="k">${esc(t('f_'+f))}</div><div class="v ${NUMF.has(f)||f==='code'||f==='date'?'mono':''}">${r[f]!=null&&r[f]!==''?(NUMF.has(f)?fmtNum(r[f]):esc(r[f])):'—'}</div></div>`).join('')}<div><div class="k">${esc(t('f_amount'))}</div><div class="v mono">${amountOf(r)!=null?fmtNum(amountOf(r)):'—'}</div></div><div><div class="k">${esc(t('bBatches'))}</div><div class="v">${esc(batchName(B))} · <span class="mono">${fmtDate(B&&B.at)}</span></div></div></div>`;
+  const key=modelKey(r);
+  const same=key?S.rows.filter(x=>modelKey(x)===key):[r];
+  h+=`<div class="hist"><div style="font-weight:500;margin-bottom:6px">${esc(t('bHistory'))} <span class="count">${same.length}</span></div>`;
+  if(same.length<2)h+=`<div class="count">${esc(t('bOnly'))}</div>`;
+  else{const priced=same.filter(x=>x.price!=null);const low=priced.length?Math.min(...priced.map(x=>x.price)):null;
+    h+=`<div class="tblwrap" style="border:0"><table><thead><tr><th>${esc(t('f_date'))}</th><th>${esc(t('f_supplier'))}</th><th class="n">${esc(t('f_price'))}</th><th class="n">${esc(t('f_qty'))}</th><th>${esc(t('f_project'))}</th><th>${esc(t('f_po'))}</th></tr></thead><tbody>${same.slice().sort((a,b)=>(a.price??Infinity)-(b.price??Infinity)).map(x=>`<tr class="${x.price!=null&&x.price===low?'low':''}"><td class="mono">${esc(x.date||'')}</td><td>${esc(x.supplier||'')}</td><td class="n">${x.price!=null?fmtNum(x.price):''}${x.currency?' '+esc(x.currency):''}${x.price!=null&&x.price===low?` <span class="pill ok">${esc(t('bLowest'))}</span>`:''}</td><td class="n">${x.qty!=null?fmtNum(x.qty):''}</td><td>${esc(x.project||'')}</td><td class="mono">${esc(x.po||'')}</td></tr>`).join('')}</tbody></table></div>`}
+  h+='</div>';
+  h+=`<div class="formfoot">${conf?`<button class="btn sm danger" data-act="row-del-yes" data-k="${esc(r._k)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:`<button class="btn sm" data-act="row-edit" data-k="${esc(r._k)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="row-del" data-k="${esc(r._k)}">${esc(t('del'))}</button>`}</div>`;
+  return h;
+}
+$('#b-q').addEventListener('input',e=>{S.bQ=e.target.value.trim();S.bLimit=200;renderBom()});
+$('#b-sup').addEventListener('change',e=>{S.bSup=e.target.value;renderBom()});
+$('#b-proj').addEventListener('change',e=>{S.bProj=e.target.value;renderBom()});
+$('#b-add').onclick=()=>{S.bPanel={mode:'row'};renderBomPanel()};
+$('#b-imp').onclick=()=>$('#b-file').click();
+$('#b-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)});
+
+function renderBomPanel(){
+  const P=S.bPanel,box=$('#b-panel');
+  if(!P){box.innerHTML='';return}
+  if(P.mode==='row'){
+    const r=P.k?S.rows.find(x=>x._k===P.k)||{}:{};
+    box.innerHTML=`<form class="panel" id="bom-form"><h4>${esc(P.k?t('bEditRow'):t('bAddRow'))}</h4><div class="formgrid three">${FIELDS.filter(f=>f!=='amount').map(f=>`<label class="${f==='note'||f==='name'?'wide':''}">${esc(t('f_'+f))}<input class="field ${NUMF.has(f)?'mono':''}" id="bf-${f}" ${NUMF.has(f)?'inputmode="decimal"':''} value="${esc(r[f]!=null?r[f]:'')}" ${f==='date'?'placeholder="2026-11-09"':''}></label>`).join('')}</div>
+      <div class="formfoot"><span class="hint"></span><button type="button" class="btn" data-act="panel-close">${esc(t('cancel'))}</button><button class="btn primary">${esc(t('save'))}</button></div></form>`;
+    $('#bf-code').focus();return;
+  }
+  if(P.mode==='parsing'){box.innerHTML=`<div class="panel">${esc(t('bParsing'))}</div>`;return}
+  if(P.mode==='imp'){
+    const I=S.imp;const mapped=I.map.filter(Boolean).length;
+    const data=I.data.slice(0,5).map(r=>rowToObj(r,I.map));
+    const pf=FIELDS.filter(f=>I.map.includes(f));
+    const valid=I.data.filter(r=>{const o=rowToObj(r,I.map);return o.name||o.model||o.code}).length;
+    const okCols=I.map.includes('name')||I.map.includes('model');
+    box.innerHTML=`<form class="panel" id="imp-form"><h4>${esc(t('bMapTitle'))} · <span style="font-weight:400">${esc(I.file)}</span></h4>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        ${I.sheets.length>1?`<label style="font-size:12.5px;color:var(--muted)">${esc(t('bSheet'))} <select class="field" id="imp-sheet">${I.sheets.map(s=>`<option ${s===I.sheet?'selected':''}>${esc(s)}</option>`).join('')}</select></label>`:''}
+        <span class="count">${esc(t('bMapHint',{n:mapped}))}</span></div>
+      <div class="tblwrap"><table class="maptbl"><thead><tr><th>${esc(t('bSrc'))}</th><th>${esc(t('bField'))}</th><th>${esc(t('bExample'))}</th></tr></thead><tbody>
+      ${I.head.map((h,i)=>`<tr><td>${esc(h||'—')}</td><td><select class="field" data-map="${i}"><option value="">${esc(t('bSkip'))}</option>${FIELDS.map(f=>`<option value="${f}" ${I.map[i]===f?'selected':''}>${esc(t('f_'+f))}</option>`).join('')}</select></td><td class="clip" style="color:var(--muted)">${esc(cellStr((I.data.find(r=>cellStr(r[i]))||[])[i]).slice(0,60))}</td></tr>`).join('')}
+      </tbody></table></div>
+      ${pf.length?`<div style="font-weight:500;margin:14px 0 6px">${esc(t('bPreview'))}</div><div class="tblwrap"><table><thead><tr>${pf.map(f=>`<th class="${NUMF.has(f)?'n':''}">${esc(t('f_'+f))}</th>`).join('')}</tr></thead><tbody>${data.map(o=>`<tr>${pf.map(f=>`<td class="${NUMF.has(f)?'n':''}">${o[f]!=null?(NUMF.has(f)?fmtNum(o[f]):esc(o[f])):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
+      <div class="formfoot"><label style="font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;margin-right:auto">${esc(t('bBatchName'))}<input class="field" id="imp-name" value="${esc(I.name)}" maxlength="80"></label>
+        ${okCols?'':`<span class="pill warn">${esc(t('bNeedCol'))}</span>`}
+        <button type="button" class="btn" data-act="panel-close">${esc(t('cancel'))}</button><button class="btn primary" id="imp-go" ${okCols&&valid&&!I.busy?'':'disabled'}>${esc(I.busy?t('bImporting'):t('bGo',{n:valid}))}</button></div></form>`;
+  }
+}
+document.addEventListener('change',e=>{
+  if(e.target.dataset.map!=null&&S.imp){const i=+e.target.dataset.map,f=e.target.value;
+    if(f)S.imp.map=S.imp.map.map((x,j)=>j!==i&&x===f?'':x);S.imp.map[i]=f;renderBomPanel()}
+  if(e.target.id==='imp-sheet'&&S.imp){loadSheet(e.target.value);renderBomPanel()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='imp-name'&&S.imp)S.imp.name=e.target.value});
+
+async function readFile(file){
+  if(!window.XLSX){toast(t('bParseFail'));return}
+  S.bPanel={mode:'parsing'};renderBomPanel();
+  try{
+    const buf=await file.arrayBuffer();let wb;
+    if(/\.csv$/i.test(file.name)){
+      let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){text=new TextDecoder('gbk').decode(buf)}
+      wb=XLSX.read(text.replace(/^\uFEFF/,''),{type:'string'});
+    }else wb=XLSX.read(buf,{type:'array'});
+    S.imp={file:file.name,wb,sheets:wb.SheetNames,sheet:null,head:[],data:[],map:[],name:file.name.replace(/\.(xlsx|xls|csv)$/i,'')};
+    const first=wb.SheetNames.find(n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});return a.some(r=>r.some(c=>cellStr(c)))})||wb.SheetNames[0];
+    if(!loadSheet(first)){S.bPanel=null;renderBomPanel();toast(t('bNoRows'));return}
+    S.bPanel={mode:'imp'};renderBomPanel();
+    $('#b-panel').scrollIntoView({block:'start'});
+  }catch(err){console.error(err);S.bPanel=null;S.imp=null;renderBomPanel();toast(t('bParseFail'))}
+}
+function loadSheet(name){
+  const I=S.imp;I.sheet=name;
+  const aoa=XLSX.utils.sheet_to_json(I.wb.Sheets[name],{header:1,raw:true,defval:''});
+  const nonEmpty=aoa.map((r,i)=>[r,i]).filter(([r])=>r.some(c=>cellStr(c)));
+  if(!nonEmpty.length){I.head=[];I.data=[];I.map=[];return false}
+  let best=nonEmpty[0][1],bs=-1;
+  nonEmpty.slice(0,15).forEach(([r,i])=>{const s=r.filter(c=>guessField(c)).length;if(s>bs){bs=s;best=i}});
+  const head=aoa[best].map(cellStr);
+  const width=Math.max(head.length,...aoa.slice(best+1,best+50).map(r=>r.length));
+  while(head.length<width)head.push('');
+  const used=new Set();
+  I.map=head.map(h=>{const f=guessField(h);if(f&&!used.has(f)){used.add(f);return f}return ''});
+  I.head=head;
+  const totalRe=/^(合计|合計|总计|總計|小计|小計|total|subtotal|sum)$/i;
+  I.data=aoa.slice(best+1).filter(r=>r.some(c=>cellStr(c))&&!r.some(c=>totalRe.test(cellStr(c))));
+  return true;
+}
+async function doImport(){
+  const I=S.imp;if(!I||I.busy)return;
+  const rows=I.data.map(r=>rowToObj(r,I.map)).filter(o=>o.name||o.model||o.code);
+  if(!rows.length)return;
+  I.busy=true;renderBomPanel();
+  const batch='b'+newId();
+  const name=(I.name||I.file).trim().slice(0,80);
+  const chunks=[];for(let i=0;i<rows.length;i+=2000)chunks.push(rows.slice(i,i+2000));
+  const at=Date.now();
+  const ok=await W(async()=>{for(let k=0;k<chunks.length;k++)await S.db.doc('bom/'+batch+'-'+k).set({batch,part:k,name,file:I.file,at,rows:chunks[k]})});
+  if(ok){toast(t('bImported',{n:rows.length}));S.imp=null;S.bPanel=null;S.bBatch=batch;renderBomPanel();renderBom()}
+  else{I.busy=false;renderBomPanel()}
+}
+function readBomForm(){const o={};FIELDS.forEach(f=>{const el=$('#bf-'+f);if(!el)return;const v=el.value.trim();if(!v)return;if(NUMF.has(f)){const n=num(v);if(n!=null)o[f]=n}else o[f]=v.slice(0,500)});return o}
+async function saveBomRow(){
+  const o=readBomForm();
+  if(!o.name&&!o.model&&!o.code){toast(t('bNeedCol'));return}
+  const P=S.bPanel;let ok;
+  if(P.k){const r=S.rows.find(x=>x._k===P.k);const d=r&&S.bomDocs.find(x=>x.id===r._d);if(!d)return;
+    const rows=d.rows.map(x=>Object.assign({},x));rows[r._i]=o;ok=await W(()=>S.db.doc('bom/'+d.id).update({rows}),t('saved'));}
+  else ok=await W(()=>S.db.doc('bom/m-'+newId()).set({batch:'manual',part:0,name:'',at:Date.now(),rows:[o]}),t('saved'));
+  if(ok){S.bPanel=null;renderBomPanel()}
+}
+
+/* ================= PHRASES ================= */
+function phraseMatches(p){
+  if(S.pCat!=='all'&&p.cat!==S.pCat)return false;
+  if(!S.pQ)return true;const q=S.pQ.toLowerCase();
+  return Object.values(p.t||{}).concat([p.note||'']).some(x=>String(x).toLowerCase().includes(q));
+}
+function renderPhrases(){
+  const cnt=c=>S.phrases.filter(p=>c==='all'||p.cat===c).length;
+  $('#p-cats').innerHTML=['all',...PCATS].map(c=>`<button class="cat" data-pcat="${c}" aria-pressed="${S.pCat===c}"><span class="nm">${esc(c==='all'?t('all'):t('cat_'+c))}</span><span class="n">${cnt(c)}</span></button>`).join('');
+  $('#p-langs').innerHTML=`<span class="lbl">${esc(t('pShow'))}</span>`+LANGS.map(([c,l])=>`<button class="chip" data-plang="${c}" aria-pressed="${S.pShow.has(c)}">${esc(l)}</button>`).join('');
+  const order=[lang,...LANGS.map(l=>l[0]).filter(c=>c!==lang)].filter(c=>S.pShow.has(c));
+  const xs=S.phrases.filter(phraseMatches).sort((a,b)=>PCATS.indexOf(a.cat)-PCATS.indexOf(b.cat)||(a.at||0)-(b.at||0));
+  $('#p-count').textContent=S.phrases.length?t('pCount',{n:xs.length}):'';
+  if(!S.phrases.length){$('#p-list').innerHTML=emptyBox(t('pEmpty'),`<button class="btn primary" data-act="p-add">${esc(t('pAdd'))}</button>`);return}
+  if(!xs.length){$('#p-list').innerHTML=emptyBox(t('pNoMatch'));return}
+  const q=S.pQ;const lab=Object.fromEntries(LANGS);
+  $('#p-list').innerHTML='<div class="pgrid">'+xs.map(p=>{const conf=S.confirm==='ph:'+p.id;
+    return `<div class="pcard"><div class="ph"><span class="pill plain">${esc(t('cat_'+(PCATS.includes(p.cat)?p.cat:'other')))}</span><span class="sp"></span>
+      ${conf?`<button class="btn sm danger" data-act="ph-del-yes" data-id="${esc(p.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:`<button class="btn sm ghost" data-act="ph-edit" data-id="${esc(p.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="ph-del" data-id="${esc(p.id)}">${esc(t('del'))}</button>`}</div>
+      ${order.map((c,i)=>{const v=(p.t||{})[c];return `<div class="pline ${i===0?'first':''} ${v?'':'missing'}" lang="${c}"><span class="l">${esc(lab[c])}</span><span class="tx">${v?hl(v,q):esc(t('pMissing'))}</span>${v?`<button class="cpy" data-act="copy" data-text="${esc(v)}" aria-label="${esc(t('copy'))}">${esc(t('copy'))}</button>`:'<span></span>'}</div>`}).join('')}
+      ${p.note?`<div class="pfoot">${esc(p.note)}</div>`:''}</div>`}).join('')+'</div>';
+}
+function renderPhraseForm(){
+  const F=S.pForm,box=$('#p-form');
+  if(!F){box.innerHTML='';return}
+  const p=F.id?S.phrases.find(x=>x.id===F.id)||{}:{cat:S.pCat!=='all'?S.pCat:'site',t:{}};
+  const order=[lang,...LANGS.map(l=>l[0]).filter(c=>c!==lang)];const lab=Object.fromEntries(LANGS);
+  box.innerHTML=`<form class="panel" id="ph-form"><h4>${esc(F.id?t('pEditT'):t('pAdd'))}</h4>
+    <div class="formgrid"><label>${esc(t('fCat'))}<select class="field" id="pf-cat">${PCATS.map(c=>`<option value="${c}" ${p.cat===c?'selected':''}>${esc(t('cat_'+c))}</option>`).join('')}</select></label><label>${esc(t('fNote'))}<input class="field" id="pf-note" value="${esc(p.note||'')}"></label>
+    ${order.map(c=>`<label lang="${c}">${esc(lab[c])}<textarea class="field" rows="2" id="pf-${c}">${esc((p.t||{})[c]||'')}</textarea></label>`).join('')}</div>
+    <div class="formfoot"><span class="hint">${esc(t('pHint'))}</span>
+      <button type="button" class="btn" data-act="pform-close">${esc(t('cancel'))}</button><button class="btn primary">${esc(t('save'))}</button></div></form>`;
+  $('#pf-'+lang).focus();
+}
+const readPhraseForm=()=>{const o={};LANGS.forEach(([c])=>{const v=$('#pf-'+c).value.trim();if(v)o[c]=v});return o};
+async function savePhrase(){
+  const tr=readPhraseForm();if(!Object.keys(tr).length){toast(t('pNeedOne'));return}
+  const F=S.pForm;const old=F.id?S.phrases.find(x=>x.id===F.id):null;
+  const body={cat:$('#pf-cat').value,t:tr,note:$('#pf-note').value.trim(),at:old?old.at||Date.now():Date.now()};
+  const ok=await W(()=>F.id?S.db.doc('phrases/'+F.id).set(body):S.db.collection('phrases').doc().set(body),t('saved'));
+  if(ok){S.pForm=null;renderPhraseForm()}
+}
+$('#p-q').addEventListener('input',e=>{S.pQ=e.target.value.trim();renderPhrases()});
+$('#p-add').onclick=()=>{S.pForm={};renderPhraseForm()};
+
+/* ================= clicks ================= */
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act],[data-fcat],[data-tag],[data-bb],[data-sort],[data-row],[data-pcat],[data-plang]');if(!el)return;
+  const d=el.dataset;
+  if(d.fcat!=null){S.fCat=d.fcat;renderFiles();return}
+  if(d.tag!=null){S.fQ=d.tag;$('#f-q').value=d.tag;renderFiles();return}
+  if(d.bb!=null){S.bBatch=d.bb;S.bLimit=200;renderBom();return}
+  if(d.sort){S.bSort=S.bSort.k===d.sort?{k:d.sort,d:-S.bSort.d}:{k:d.sort,d:NUMF.has(d.sort)||d.sort==='date'?-1:1};renderBom();return}
+  if(d.pcat){S.pCat=d.pcat;renderPhrases();return}
+  if(d.plang){if(S.pShow.has(d.plang)){if(S.pShow.size>1)S.pShow.delete(d.plang)}else S.pShow.add(d.plang);try{localStorage.setItem('tw-pshow',JSON.stringify([...S.pShow]))}catch(err){}renderPhrases();return}
+  if(d.row&&!d.act){S.bOpen=S.bOpen===d.row?null:d.row;S.confirm=null;renderBom();return}
+  const id=d.id;
+  switch(d.act){
+    case 'copy':copyText(d.text);break;
+    case 'open':openLoc(d.text);break;
+    case 'unconfirm':S.confirm=null;renderData();break;
+    case 'cat-add':S.confirm='cat-add';renderFiles();$('#catadd-name').focus();break;
+    case 'cat-del':S.confirm='cat:'+id;renderFiles();break;
+    case 'cat-del-yes':{const list=cats().filter(c=>c.id!==id).map(c=>Object.assign({},c));if(await W(()=>S.db.doc('config/files').set({cats:list}),t('deleted'))){S.confirm=null;if(S.fCat===id)S.fCat='all';renderFiles()}break}
+    case 'f-add':S.fForm={mode:'one'};renderFileForm();break;
+    case 'f-bulk':S.fForm={mode:'bulk'};renderFileForm();break;
+    case 'form-close':S.fForm=null;renderFileForm();break;
+    case 'file-edit':S.fForm={mode:'one',id};renderFileForm();$('#f-form').scrollIntoView({block:'nearest'});break;
+    case 'file-del':S.confirm='file:'+id;renderFiles();break;
+    case 'file-del-yes':if(await W(()=>S.db.doc('files/'+id).delete(),t('deleted')))S.confirm=null;renderFiles();break;
+    case 'b-add':S.bPanel={mode:'row'};renderBomPanel();break;
+    case 'b-imp':$('#b-file').click();break;
+    case 'b-more':S.bLimit+=200;renderBom();break;
+    case 'panel-close':S.bPanel=null;S.imp=null;renderBomPanel();break;
+    case 'batch-del':S.confirm='batch:'+id;renderBom();break;
+    case 'batch-del-yes':{const B=S.batches.find(b=>b.id===id);if(!B)break;if(await W(async()=>{for(const did of B.docs)await S.db.doc('bom/'+did).delete()},t('deleted'))){S.confirm=null;if(S.bBatch===id)S.bBatch='';renderBom()}break}
+    case 'row-edit':S.bPanel={mode:'row',k:d.k};renderBomPanel();$('#b-panel').scrollIntoView({block:'start'});break;
+    case 'row-del':S.confirm='row:'+d.k;renderBom();break;
+    case 'row-del-yes':{const r=S.rows.find(x=>x._k===d.k);const doc=r&&S.bomDocs.find(x=>x.id===r._d);if(!doc)break;
+      const rows=doc.rows.filter((x,i)=>i!==r._i);
+      if(await W(()=>rows.length?S.db.doc('bom/'+doc.id).update({rows}):S.db.doc('bom/'+doc.id).delete(),t('deleted'))){S.confirm=null;S.bOpen=null;renderBom()}break}
+    case 'p-add':S.pForm={};renderPhraseForm();break;
+    case 'ph-edit':S.pForm={id};renderPhraseForm();$('#p-form').scrollIntoView({block:'nearest'});break;
+    case 'ph-del':S.confirm='ph:'+id;renderPhrases();break;
+    case 'ph-del-yes':if(await W(()=>S.db.doc('phrases/'+id).delete(),t('deleted')))S.confirm=null;renderPhrases();break;
+    case 'pform-close':S.pForm=null;renderPhraseForm();break;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.r')){e.preventDefault();e.target.click()}});
+
+/* ================= start ================= */
+async function init(){
+  let data=null;
+  try{data=await window.api.load()}catch(e){console.error(e);toast(t('saveFail'))}
+  const db=localDb(data);S.db=db;S.loading=false;
+  db.collection('files').onSnapshot(s=>{S.files=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderFiles()});
+  db.doc('config/files').onSnapshot(s=>{const v=s.exists&&s.data();S.cats=v&&Array.isArray(v.cats)?v.cats:null;renderFiles()});
+  db.collection('bom').onSnapshot(s=>{S.bomDocs=s.docs.map(x=>Object.assign({id:x.id},x.data()));buildBom();renderBom()});
+  db.collection('phrases').onSnapshot(s=>{S.phrases=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderPhrases()});
+}
+applyStatic();setView(location.hash.slice(1));renderAll();init();
+})();
