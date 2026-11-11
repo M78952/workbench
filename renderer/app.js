@@ -150,6 +150,32 @@ pEmpty:['還沒有常用語，點「新增常用語」添加第一條。','还�
 pNoMatch:['沒有找到相關常用語','没有找到相关常用语','No matching phrases','Aucune expression correspondante','Keine passenden Redewendungen','該当する定型文はありません'],
 pCount:['{n} 條','{n} 条','{n} phrases','{n} expressions','{n} Einträge','{n} 件'],
 pMissing:['（未填寫）','（未填写）','(not filled in)','(non renseigné)','(nicht ausgefüllt)','（未入力）'],
+rTitle:['檢索路徑','检索路径','Search folder','Dossier de recherche','Suchordner','検索フォルダ'],
+rNone:['還沒有指定檢索路徑。選一個文件夾後，工作臺會讀取裡面的全部文件，可以直接瀏覽和搜索，不用逐個登記。','还没有指定检索路径。选一个文件夹后，工作台会读取里面的全部文件，可以直接浏览和搜索，不用逐个登记。','No search folder yet. Choose one and Workbench reads every file in it, so you can browse and search without adding them one by one.','Aucun dossier de recherche. Choisissez-en un : tous ses fichiers deviennent consultables sans les ajouter un par un.','Noch kein Suchordner. Wählen Sie einen aus, dann sind alle Dateien darin durchsuchbar, ohne sie einzeln hinzuzufügen.','検索フォルダが未設定です。フォルダを選ぶと、中のファイルをすべて読み込み、1 件ずつ登録しなくても閲覧・検索できます。'],
+rPick:['選擇文件夾','选择文件夹','Choose folder','Choisir un dossier','Ordner wählen','フォルダを選択'],
+rChange:['更換路徑','更换路径','Change folder','Changer de dossier','Ordner ändern','フォルダを変更'],
+rRemove:['移除','移除','Remove','Retirer','Entfernen','解除'],
+rRemoveQ:['不再使用這個檢索路徑？文件夾和裡面的文件不會被改動。','不再使用这个检索路径？文件夹和里面的文件不会被改动。','Stop using this search folder? The folder and its files are not changed.','Ne plus utiliser ce dossier ? Le dossier et ses fichiers ne sont pas modifiés.','Diesen Suchordner nicht mehr verwenden? Ordner und Dateien bleiben unverändert.','この検索フォルダの使用をやめますか？フォルダと中のファイルは変更されません。'],
+rScanning:['正在掃描…','正在扫描…','Scanning…','Analyse…','Wird durchsucht…','スキャン中…'],
+rStat:['{f} 個文件、{d} 個文件夾 · {t} 掃描','{f} 个文件、{d} 个文件夹 · {t} 扫描','{f} files, {d} folders · scanned {t}','{f} fichiers, {d} dossiers · analysé à {t}','{f} Dateien, {d} Ordner · durchsucht {t}','ファイル {f} 件、フォルダ {d} 件 · {t} スキャン'],
+rTrunc:['文件太多，只收錄了前 {n} 項','文件太多，只收录了前 {n} 项','too many files: only the first {n} are indexed','trop de fichiers : seuls les {n} premiers sont indexés','zu viele Dateien: nur die ersten {n} sind erfasst','ファイルが多すぎるため先頭 {n} 件のみ'],
+rFail:['讀不了檢索路徑：{e}','读不了检索路径：{e}','Couldn’t read the search folder: {e}','Lecture du dossier de recherche impossible : {e}','Suchordner nicht lesbar: {e}','検索フォルダを読み込めません：{e}'],
+rFound:['檢索路徑中找到 {n} 個','检索路径中找到 {n} 个','{n} found in the search folder','{n} trouvés dans le dossier de recherche','{n} im Suchordner gefunden','検索フォルダ内で {n} 件'],
+rRefreshed:['已刷新','已刷新','Refreshed','Actualisé','Aktualisiert','更新しました'],
+fReveal:['所在位置','所在位置','Show in folder','Afficher dans le dossier','Im Ordner anzeigen','フォルダで表示'],
+fPin:['登記到分組','登记到分组','Add to a group','Ajouter à un groupe','Zu Gruppe hinzufügen','グループに登録'],
+fMissing:['找不到路徑','找不到路径','Path not found','Chemin introuvable','Pfad nicht gefunden','パスが見つかりません'],
+fBrowseFile:['選擇文件…','选择文件…','Choose files…','Choisir des fichiers…','Dateien wählen…','ファイルを選択…'],
+fBrowseDir:['選擇文件夾…','选择文件夹…','Choose folder…','Choisir un dossier…','Ordner wählen…','フォルダを選択…'],
+fAddedDup:['已添加 {n} 個，另有 {m} 個已登記過','已添加 {n} 个，另有 {m} 个已登记过','Added {n}; {m} were already listed','{n} ajoutés ; {m} déjà présents','{n} hinzugefügt; {m} bereits vorhanden','{n} 件追加、{m} 件は登録済み'],
+fDupAll:['已經登記過了','已经登记过了','Already listed','Déjà présent','Bereits vorhanden','登録済みです'],
+fCollapseAll:['全部收起','全部收起','Collapse all','Tout replier','Alle zuklappen','すべて折りたたむ'],
+fExpandAll:['全部展開','全部展开','Expand all','Tout déplier','Alle aufklappen','すべて展開'],
+fRecent:['最近打開','最近打开','Recently opened','Ouverts récemment','Zuletzt geöffnet','最近開いた項目'],
+fClear:['清空','清空','Clear','Effacer','Leeren','クリア'],
+fDropTip:['也可以把文件或文件夾從資源管理器直接拖進來。','也可以把文件或文件夹从资源管理器直接拖进来。','You can also drag files or folders in from Explorer.','Vous pouvez aussi glisser des fichiers ou dossiers depuis l’Explorateur.','Dateien oder Ordner können auch aus dem Explorer hereingezogen werden.','エクスプローラーからファイルやフォルダをドラッグして追加することもできます。'],
+bExport:['導出結果','导出结果','Export results','Exporter les résultats','Ergebnisse exportieren','結果を書き出す'],
+bAbove:['比最低價高 {p}%','比最低价高 {p}%','{p}% above the lowest price','{p} % au-dessus du prix le plus bas','{p} % über dem günstigsten Preis','最安値より {p}% 高い'],
 cat_greet:['問候寒暄','问候寒暄','Greetings','Salutations','Begrüßung','あいさつ'],
 cat_site:['現場施工','现场施工','On site','Sur site','Vor Ort','現場作業'],
 cat_safety:['安全','安全','Safety','Sécurité','Sicherheit','安全'],
@@ -209,7 +235,10 @@ const S={db:null,loading:true,
  fCat:'all',fQ:'',fSort:'new',fForm:null,
  bQ:'',bSup:'',bProj:'',bBatch:'',bSort:{k:'date',d:-1},bLimit:200,bOpen:null,bPanel:null,imp:null,
  pCat:'all',pQ:'',pShow:new Set(LANGS.map(l=>l[0])),pForm:null,confirm:null,
- dirOpen:new Set(),dirCache:{},grpClosed:new Set(),grpLimit:{},fClosed:new Set()};
+ dirOpen:new Set(),dirCache:{},grpClosed:new Set(),grpLimit:{},fClosed:new Set(),
+ root:newRoot(''),rootLimit:100,pstat:{},recent:[]};
+try{const v=JSON.parse(localStorage.getItem('tw-recent')||'null');if(Array.isArray(v))S.recent=v.filter(x=>x&&typeof x.p==='string').slice(0,8)}catch(e){}
+try{if(localStorage.getItem('tw-fsort')==='name')S.fSort='name'}catch(e){}
 try{const v=JSON.parse(localStorage.getItem('tw-fclosed')||'null');if(Array.isArray(v))S.fClosed=new Set(v.map(String))}catch(e){}
 const saveClosed=()=>{try{localStorage.setItem('tw-fclosed',JSON.stringify([...S.fClosed]))}catch(e){}};
 try{const v=JSON.parse(localStorage.getItem('tw-pshow')||'null');if(Array.isArray(v)&&v.length)S.pShow=new Set(v.filter(x=>x in LI))}catch(e){}
@@ -225,7 +254,7 @@ async function W(fn,okMsg){
 async function copyText(s){try{await window.api.copy(s);toast(t('copied'))}catch(e){toast(t('saveFail'))}}
 async function openLoc(p){
   const r=await window.api.open(p).catch(e=>({ok:false,reason:String(e&&e.message||e)}));
-  if(r&&r.ok)return;
+  if(r&&r.ok){pushRecent(p);return}
   if(r&&r.reason==='exec')toast(t('noExec'));else toast(t('openFail',{e:(r&&r.reason)||''}));
 }
 
@@ -234,7 +263,7 @@ function applyStatic(){
   document.documentElement.lang=lang;
   document.title=t('app');
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=t(el.dataset.i));
-  document.querySelectorAll('[data-ip]').forEach(el=>el.placeholder=t(el.dataset.ip));
+  document.querySelectorAll('[data-ip]').forEach(el=>el.placeholder=t(el.dataset.ip)+(el.type==='search'?'   (Ctrl+F)':''));
   $('#lang').innerHTML=LANGS.map(([c,l])=>`<option value="${c}" ${c===lang?'selected':''}>${l}</option>`).join('');
 }
 $('#lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('tw-lang',lang)}catch(err){}applyStatic();renderAll()});
@@ -242,12 +271,12 @@ function setView(v){
   if(!['files','bom','phrases'].includes(v))v='files';
   ['files','bom','phrases'].forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  try{localStorage.setItem('tw-view',v)}catch(e){}
 }
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 function renderData(){renderFiles();renderBom();renderPhrases()}
-function renderAll(){renderData();renderFileForm();renderBomPanel();renderPhraseForm()}
+function renderAll(){renderData();renderRecent();renderFileForm();renderBomPanel();renderPhraseForm()}
 const emptyBox=(msg,actions)=>`<div class="empty">${S.loading?esc(t('loading')):esc(msg)}${actions&&!S.loading?`<div class="actions">${actions}</div>`:''}</div>`;
-const hl=(s,q)=>{s=esc(s);if(!q)return s;const i=s.toLowerCase().indexOf(esc(q).toLowerCase());if(i<0)return s;const L=esc(q).length;return s.slice(0,i)+'<mark>'+s.slice(i,i+L)+'</mark>'+s.slice(i+L)};
 
 $('#d-export').onclick=async()=>{try{const p=await window.api.exportData();if(p)toast(t('dExported',{p}))}catch(e){toast(t('saveFail'))}};
 $('#d-import').onclick=async()=>{
@@ -259,38 +288,127 @@ $('#d-import').onclick=async()=>{
 };
 $('#d-folder').onclick=()=>window.api.openDataDir();
 
+/* ================= shared helpers ================= */
+// Search: every word typed must appear somewhere (name, path, tag …), in any order.
+const terms=q=>String(q||'').toLowerCase().split(/\s+/).filter(Boolean);
+function hl(s,q){
+  s=String(s==null?'':s);const ts=terms(q);if(!ts.length)return esc(s);
+  const low=s.toLowerCase(),marks=[];
+  ts.forEach(x=>{const i=low.indexOf(x);if(i>=0)marks.push([i,i+x.length])});
+  if(!marks.length)return esc(s);
+  marks.sort((a,b)=>a[0]-b[0]);
+  let out='',pos=0;
+  for(const [a,b] of marks){if(a<pos)continue;out+=esc(s.slice(pos,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';pos=b}
+  return out+esc(s.slice(pos));
+}
+const fmtTime=ms=>{try{return new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms))}catch(e){return ''}};
+const curView=()=>['files','bom','phrases'].find(v=>!$('#v-'+v).hidden)||'files';
+const isLocal=p=>/^[a-z]:[\\/]/i.test(p);
+function newRoot(p){return {path:p||'',items:null,keys:null,names:null,files:0,dirs:0,truncated:0,scanning:false,error:'',at:0}}
+const joinP=(root,rel,name)=>[root.replace(/[\\/]+$/,''),rel,name].filter(Boolean).join(root.includes('/')&&!root.includes('\\')?'/':'\\');
+// Re-render the file list unless a name is being typed into it.
+const softRender=()=>{if(!/^(gren:|grp-add|cat-add)/.test(S.confirm||''))renderFiles()};
+
+/* ---- recently opened ---- */
+function pushRecent(p){S.recent=[{p,at:Date.now()}].concat(S.recent.filter(x=>x.p!==p)).slice(0,8);try{localStorage.setItem('tw-recent',JSON.stringify(S.recent))}catch(e){}renderRecent()}
+function renderRecent(){
+  const box=$('#f-recent');box.hidden=!S.recent.length;
+  box.innerHTML=S.recent.length?`<span class="lbl">${esc(t('fRecent'))}</span>`+S.recent.map(x=>{const f=S.files.find(y=>y.loc===x.p);return `<button class="chip rc" data-act="open" data-text="${esc(x.p)}" title="${esc(x.p)}">${esc(f?f.name:baseName(x.p))}</button>`}).join('')+`<button class="cpy" data-act="recent-clear">${esc(t('fClear'))}</button>`:'';
+}
+
+/* ---- which registered paths exist, and which are folders ---- */
+let statBusy=false,statAgain=false;
+async function checkPaths(){
+  if(statBusy){statAgain=true;return}
+  statBusy=true;
+  try{
+    const list=[...new Set(S.files.map(f=>f.loc).filter(l=>l&&!isUrl(l)))];
+    const loc=list.filter(isLocal),net=list.filter(p=>!isLocal(p));
+    const next={};net.forEach(p=>{if(S.pstat[p])next[p]=S.pstat[p]});
+    Object.assign(next,await window.api.statPaths(loc)||{});S.pstat=next;softRender();
+    if(net.length){Object.assign(S.pstat,await window.api.statPaths(net)||{});softRender()}
+  }catch(e){console.error(e)}
+  statBusy=false;if(statAgain){statAgain=false;checkPaths()}
+}
+
+/* ---- search folder: one folder the app indexes so everything in it can be browsed and searched ---- */
+async function scanRoot(quiet){
+  const R=S.root,p=R.path;if(!p||R.scanning)return;
+  R.scanning=true;renderRoot();
+  let r;try{r=await window.api.scan(p)}catch(e){r={ok:false,reason:String(e&&e.message||e)}}
+  if(S.root!==R)return; // the folder was changed while scanning
+  R.scanning=false;
+  if(r&&r.ok){R.items=r.items;R.names=r.items.map(it=>it[0].toLowerCase());R.keys=r.items.map((it,i)=>(it[1]?it[1].toLowerCase()+'\\':'')+R.names[i]);
+    R.files=r.files;R.dirs=r.dirs;R.truncated=r.truncated?r.items.length:0;R.at=Date.now();R.error=''}
+  else{R.items=R.keys=R.names=null;R.error=(r&&r.reason)||'?'}
+  softRender();
+  if(!quiet&&r&&r.ok)toast(t('rRefreshed'));
+}
+async function refreshAll(){
+  S.dirCache={};renderFiles();checkPaths();
+  if(S.root.path)await scanRoot(false);else toast(t('rRefreshed'));
+}
+
+/* ---- add paths as entries (dragged in, picked in a dialog, or pinned from the search folder) ---- */
+async function addPaths(paths,cat){
+  const clean=[...new Set(paths.map(p=>String(p||'').trim().replace(/^"|"$/g,'')).filter(Boolean))];
+  const have=new Set(S.files.map(f=>String(f.loc||'').toLowerCase()));
+  const fresh=clean.filter(p=>!have.has(p.toLowerCase()));
+  if(!fresh.length){toast(t('fDupAll'));return 0}
+  let n=0;
+  const ok=await W(async()=>{for(const loc of fresh){await S.db.collection('files').doc().set({name:baseName(loc)||loc,loc,cat:cat||'',tags:[],note:'',at:Date.now()});n++}});
+  if(ok){const m=clean.length-fresh.length;toast(m?t('fAddedDup',{n,m}):t('fAdded',{n}))}
+  if(n)checkPaths();
+  return n;
+}
+function extPaths(dt){
+  const out=[];
+  for(const f of dt.files||[]){const p=window.api.pathOf(f);if(p)out.push(p)}
+  if(!out.length)(dt.getData('text/uri-list')||dt.getData('text/plain')||'').split(/\r?\n/).forEach(x=>{
+    x=x.trim();if(!x||x.startsWith('#'))return;
+    if(/^file:\/\//i.test(x)){try{x=decodeURIComponent(new URL(x).pathname).replace(/^\/([a-z]:)/i,'$1').replace(/\//g,'\\')}catch(e){return}}
+    if(isUrl(x)||isLocal(x)||/^\\\\[^\\]/.test(x))out.push(x)});
+  return out;
+}
+
 /* ================= FILES ================= */
 function baseName(p){let s=String(p||'').trim().split(/[?#]/)[0].replace(/[\\/]+$/,'');s=s.split(/[\\/]/).pop()||s;try{s=decodeURIComponent(s)}catch(e){}return s}
-function ftype(f){const s=String(f.loc||f.name||'').toLowerCase().split(/[?#]/)[0];const m=s.match(/\.([a-z0-9]{1,5})$/);const e=m?m[1]:'';
+function ftype(f){const st=S.pstat[f.loc];if(st&&st.ok&&st.isDir)return['DIR','plain'];
+  const s=String(f.loc||f.name||'').toLowerCase().split(/[?#]/)[0];const m=s.match(/\.([a-z0-9]{1,5})$/);const e=m?m[1]:'';
   if(e==='pdf')return['PDF','bad'];if(/^docx?$/.test(e))return['DOC','info'];if(/^(xlsx?|csv)$/.test(e))return['XLS','ok'];if(/^pptx?$/.test(e))return['PPT','warn'];
   if(/^(dwg|dxf|vsdx?)$/.test(e))return[e.toUpperCase().slice(0,4),'violet'];if(/^(zip|rar|7z)$/.test(e))return['ZIP','plain'];if(/^(png|jpe?g|gif|webp|bmp)$/.test(e))return['IMG','plain'];
-  if(/^https?:/.test(s))return['LINK','info'];if(!e&&s)return['DIR','plain'];return['FILE','plain']}
+  if(/^https?:/.test(s))return['LINK','info'];if(!e&&f.loc&&!(st&&st.ok))return['DIR','plain'];return['FILE','plain']}
 const isUrl=s=>/^https?:\/\//i.test(String(s||''));
-function fileMatches(f){
-  const ids=new Set(cats().map(c=>c.id));
-  if(S.fCat==='_none'){if(ids.has(f.cat))return false}else if(S.fCat!=='all'&&f.cat!==S.fCat)return false;
-  if(!S.fQ)return true;const q=S.fQ.toLowerCase();
-  return [f.name,f.loc,f.note,...(f.tags||[])].some(x=>String(x||'').toLowerCase().includes(q));
-}
+const fileKey=f=>[f.name,f.loc,f.note].concat(f.tags||[]).join('\n').toLowerCase();
 function renderFiles(){
+  const R=S.root;
+  if(S.fCat==='_root'&&!R.path)S.fCat='all';
   const ids=new Set(cats().map(c=>c.id));
   const count=id=>S.files.filter(f=>id==='all'?true:id==='_none'?!ids.has(f.cat):f.cat===id).length;
-  const items=[['all',t('fAll')],...cats().map(c=>[c.id,catName(c),c])];
+  const items=[['all',t('fAll')]];
+  if(R.path)items.push(['_root',baseName(R.path)]);
+  cats().forEach(c=>items.push([c.id,catName(c),c]));
   if(count('_none'))items.push(['_none',t('fUncat')]);
-  $('#f-cats').innerHTML=items.map(([id,nm,c])=>{const conf=S.confirm==='cat:'+id;return `<div class="catrow"><button class="cat" data-fcat="${esc(id)}" aria-pressed="${S.fCat===id}" ${id!=='all'?`data-drop-cat="${id==='_none'?'':esc(id)}"`:''}><span class="nm">${esc(nm)}</span><span class="n">${count(id)}</span></button>${c?`<button class="cat-x" data-act="cat-del" data-id="${esc(id)}" aria-label="${esc(t('del'))} ${esc(nm)}" title="${esc(t('del'))}">×</button>`:''}</div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('fDelCatQ',{name:nm}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
+  $('#f-cats').innerHTML=items.map(([id,nm,c])=>{const conf=S.confirm==='cat:'+id,isRoot=id==='_root';
+    return `<div class="catrow"><button class="cat" data-fcat="${esc(id)}" aria-pressed="${S.fCat===id}" ${isRoot?`title="${esc(R.path)}"`:''} ${id!=='all'&&!isRoot?`data-drop-cat="${id==='_none'?'':esc(id)}"`:''}><span class="nm">${esc(nm)}${isRoot?` <span class="pill plain">${esc(t('rTitle'))}</span>`:''}</span><span class="n">${isRoot?(R.items?fmtNum(R.files,0):''):count(id)}</span></button>${c?`<button class="cat-x" data-act="cat-del" data-id="${esc(id)}" aria-label="${esc(t('del'))} ${esc(nm)}" title="${esc(t('del'))}">×</button>`:''}</div>${conf?`<div class="panel" style="padding:8px 10px;margin:2px 0 6px;font-size:12.5px">${esc(t('fDelCatQ',{name:nm}))}<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm danger" data-act="cat-del-yes" data-id="${esc(id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button></div></div>`:''}`}).join('');
   $('#f-catadd').innerHTML=S.confirm==='cat-add'?`<form class="catadd" id="catadd-form"><input class="field" id="catadd-name" placeholder="${esc(t('fCatPh'))}" maxlength="40" required><button class="btn sm primary">${esc(t('save'))}</button></form>`:`<button class="cat" data-act="cat-add" style="color:var(--info)">${esc(t('fAddCat'))}</button>`;
   const tc={};S.files.forEach(f=>(f.tags||[]).forEach(x=>{tc[x]=(tc[x]||0)+1}));
   const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,16);
   $('#f-tagcloud').innerHTML=top.map(([x,n])=>`<button class="tag" data-tag="${esc(x)}">#${esc(x)} <span class="mono" style="margin-left:3px;opacity:.7">${n}</span></button>`).join('');
   $('#f-tagcloud').closest('.tagh').hidden=!top.length;
 
-  const xs=S.files.filter(fileMatches);
+  renderRoot();
+  const q=S.fQ,ts=terms(q);
+  const hits=renderRootHits(ts);
+  if(S.fCat==='_root'){$('#f-count').innerHTML='';$('#f-list').innerHTML='';return}
+  const inCat=f=>S.fCat==='all'?true:S.fCat==='_none'?!ids.has(f.cat):f.cat===S.fCat;
+  const xs=S.files.filter(f=>{if(!inCat(f))return false;if(!ts.length)return true;const k=fileKey(f);return ts.every(x=>k.includes(x))});
   xs.sort(S.fSort==='name'?(a,b)=>String(a.name).localeCompare(String(b.name),lang):(a,b)=>(b.at||0)-(a.at||0));
-  $('#f-count').textContent=S.files.length?t('fCount',{n:xs.length}):'';
+  const many=S.fCat==='all'&&!ts.length&&S.files.length&&cats().length>1;
+  $('#f-count').innerHTML=(S.files.length?`<span>${esc(t('fCount',{n:xs.length}))}</span>`:'')+(many?`<span class="sp"></span><button class="cpy" data-act="fg-all-close">${esc(t('fCollapseAll'))}</button><button class="cpy" data-act="fg-all-open">${esc(t('fExpandAll'))}</button>`:'');
   const cmap=Object.fromEntries(cats().map(c=>[c.id,c]));
-  if(!S.files.length){$('#f-list').innerHTML=emptyBox(t('fEmptyAll'),`<button class="btn" data-act="f-bulk">${esc(t('fBulk'))}</button><button class="btn primary" data-act="f-add">${esc(t('fAdd'))}</button>`);return}
-  if(!xs.length){$('#f-list').innerHTML=emptyBox(t('fEmpty'));return}
-  const q=S.fQ;
+  if(!S.files.length){$('#f-list').innerHTML=ts.length&&hits?'':emptyBox(t('fEmptyAll')+' '+t('fDropTip'),`<button class="btn" data-act="f-bulk">${esc(t('fBulk'))}</button><button class="btn primary" data-act="f-add">${esc(t('fAdd'))}</button>`);return}
+  if(!xs.length){$('#f-list').innerHTML=hits?'':emptyBox(t('fEmpty'));return}
   // Groups in the user's order; "Ungrouped" last, only when something is in it.
   const sec=S.fCat==='all'?cats().map(c=>({id:c.id,c})).concat(count('_none')?[{id:'',c:null}]:[])
     :S.fCat==='_none'?[{id:'',c:null}]:[{id:S.fCat,c:cmap[S.fCat]}];
@@ -318,13 +436,45 @@ function renderFiles(){
   $('#f-list').innerHTML=html+'</div>';
   const gi=$('#gren-name')||$('#grpadd-name');if(gi){gi.focus();gi.select()}
 }
+// The search folder, shown above the groups: its contents by type, like any expanded folder entry.
+function renderRoot(){
+  const box=$('#f-root'),R=S.root;
+  if(!(S.fCat==='all'||S.fCat==='_root')||S.fQ){box.innerHTML='';return}
+  if(!R.path){box.innerHTML=S.loading?'':`<div class="rootnone"><span>${esc(t('rNone'))}</span><button class="btn sm primary" data-act="root-pick">${esc(t('rPick'))}</button></div>`;return}
+  const closed=S.fCat!=='_root'&&S.fClosed.has('_root'),conf=S.confirm==='root-rm';
+  const stat=R.scanning?t('rScanning'):R.items?t('rStat',{f:fmtNum(R.files,0),d:fmtNum(R.dirs,0),t:fmtTime(R.at)})+(R.truncated?' · '+t('rTrunc',{n:fmtNum(R.truncated,0)}):''):'';
+  box.innerHTML=`<section class="fgrp rootsec"><div class="fgh ${closed?'closed':''}"><span class="grip"></span>
+    <button class="fgt" data-act="fg-toggle" data-key="_root" aria-expanded="${!closed}" title="${esc(R.path)}"><span class="chev">${closed?'▸':'▾'}</span>${esc(baseName(R.path))}<span class="pill plain">${esc(t('rTitle'))}</span></button>
+    <span class="rstat">${esc(stat)}</span><span class="sp"></span>
+    ${conf?`<span class="gq">${esc(t('rRemoveQ'))}</span><button class="btn sm danger" data-act="root-remove-yes">${esc(t('rRemove'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`
+      :`<span class="gact"><button class="btn sm ghost" data-act="open" data-text="${esc(R.path)}">${esc(t('fOpen'))}</button><button class="btn sm ghost" data-act="root-pick">${esc(t('rChange'))}</button><button class="btn sm ghost" data-act="root-remove">${esc(t('rRemove'))}</button></span><button class="btn sm" data-act="root-refresh" ${R.scanning?'disabled':''}>${esc(t('fRefresh'))}</button>`}
+    </div>${closed?'':`<div class="tree roottree"><div class="rpath mono" title="${esc(R.path)}">${esc(R.path)}</div>${R.error?`<div class="tnote err">${esc(t('rFail',{e:R.error}))}</div>`:dirTree(R.path,1,true)}</div>`}</section>`;
+}
+// While searching: everything in the search folder whose name or sub-path matches. Name matches first.
+function renderRootHits(ts){
+  const box=$('#f-rootq'),R=S.root;
+  if(!ts.length||!R.items||!(S.fCat==='all'||S.fCat==='_root')){box.innerHTML='';return 0}
+  const a=[],b=[],first=ts[0];
+  for(let i=0;i<R.keys.length;i++){const k=R.keys[i];if(ts.every(x=>k.includes(x)))(R.names[i].includes(first)?a:b).push(i)}
+  const idx=a.concat(b);
+  if(!idx.length){box.innerHTML=S.fCat==='_root'?emptyBox(t('fEmpty')):'';return 0}
+  const lim=S.rootLimit;
+  box.innerHTML=`<section class="fgrp"><div class="fgh"><span class="grip"></span><span class="fgt static">${esc(t('rFound',{n:fmtNum(idx.length,0)}))}</span></div><div class="tree hits">${idx.slice(0,lim).map(i=>hitItem(R.items[i])).join('')}${idx.length>lim?`<button class="btn sm ghost tmore" data-act="root-more">${esc(t('more'))} (${idx.length-lim})</button>`:''}</div></section>`;
+  return idx.length;
+}
+function hitItem(it){
+  const full=joinP(S.root.path,it[1],it[0]);const [b,bc]=BADGE[typeOf({name:it[0],isDir:!!it[2]})];
+  return `<div class="titem hit" draggable="true" data-path="${esc(full)}"><span class="ft ${bc}">${b}</span>
+    <div class="tname link" data-act="open" data-text="${esc(full)}" role="button" tabindex="0" title="${esc(full)}">${hl(it[0],S.fQ)}${it[1]?`<span class="tdir">${hl(it[1],S.fQ)}</span>`:''}</div>${pathActs(full)}</div>`;
+}
+const pathActs=p=>`<span class="tact"><button class="btn sm" data-act="open" data-text="${esc(p)}">${esc(t('fOpen'))}</button><button class="btn sm ghost" data-act="reveal" data-text="${esc(p)}">${esc(t('fReveal'))}</button><button class="btn sm ghost" data-act="copy" data-text="${esc(p)}">${esc(t('fCopyPath'))}</button><button class="btn sm ghost" data-act="pin" data-text="${esc(p)}" title="${esc(t('fPin'))}">＋</button></span>`;
 function fileRow(f,q){const[ft,fc]=ftype(f);const conf=S.confirm==='file:'+f.id;
-    const isDir=ft==='DIR',open=isDir&&S.dirOpen.has(f.loc);
+    const isDir=ft==='DIR',open=isDir&&S.dirOpen.has(f.loc),st=S.pstat[f.loc],missing=!!st&&st.ok===false,local=f.loc&&!isUrl(f.loc);
     return `<div class="frow" draggable="true" data-fid="${esc(f.id)}"><span class="ft ${fc}">${ft}</span>
-      <div style="min-width:0"><div class="fname ${isDir?'clickable':''}" title="${esc(f.name)}" ${isDir?`data-act="dir-toggle" data-key="${esc(f.loc)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>${isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
-        <div class="fsub">${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
+      <div style="min-width:0"><div class="fname ${isDir?'clickable':f.loc?'link':''}" title="${esc(f.name)}" ${isDir?`data-act="dir-toggle" data-key="${esc(f.loc)}" role="button" tabindex="0" aria-expanded="${open}"`:f.loc?`data-act="open" data-text="${esc(f.loc)}" role="button" tabindex="0"`:''}>${isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${hl(f.name,q)}</div>${f.loc?`<div class="floc" title="${esc(f.loc)}">${hl(f.loc,q)}</div>`:''}
+        <div class="fsub">${missing?`<span class="pill bad">${esc(t('fMissing'))}</span>`:''}${(f.tags||[]).map(x=>`<button class="tag" data-tag="${esc(x)}">#${hl(x,q)}</button>`).join('')}${f.note?`<span>${hl(f.note,q)}</span>`:''}<span class="mono" style="color:var(--faint)">${fmtDate(f.at)}</span></div></div>
       <div class="fact">${conf?`<button class="btn sm danger" data-act="file-del-yes" data-id="${esc(f.id)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:
-        `${isDir?`<button class="btn sm ${open?'':'primary'}" data-act="dir-toggle" data-key="${esc(f.loc)}">${esc(open?t('fCollapse'):t('fExpand'))}</button>`:''}${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>${isUrl(f.loc)?'':`<button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`}`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button>`}</div></div>${open?`<div class="tree">${dirTree(f.loc,1)}</div>`:''}`;
+        `<span class="sec">${local?`<button class="btn sm ghost" data-act="reveal" data-text="${esc(f.loc)}">${esc(t('fReveal'))}</button><button class="btn sm ghost" data-act="copy" data-text="${esc(f.loc)}">${esc(t('fCopyPath'))}</button>`:''}<button class="btn sm ghost" data-act="file-edit" data-id="${esc(f.id)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="file-del" data-id="${esc(f.id)}">${esc(t('del'))}</button></span>${isDir?`<button class="btn sm ${open?'':'primary'}" data-act="dir-toggle" data-key="${esc(f.loc)}">${esc(open?t('fCollapse'):t('fExpand'))}</button>`:''}${f.loc?`<button class="btn sm" data-act="open" data-text="${esc(f.loc)}">${esc(t('fOpen'))}</button>`:''}`}</div></div>${open?`<div class="tree">${dirTree(f.loc,1)}</div>`:''}`;
 }
 
 /* ---- folder contents, grouped by file type ---- */
@@ -338,16 +488,16 @@ async function loadDir(p){
   S.dirCache[p]={loading:true};
   try{const r=await window.api.listDir(p);S.dirCache[p]=r&&r.ok?{entries:r.entries,truncated:r.truncated}:{error:(r&&r.reason)||'?'}}
   catch(e){S.dirCache[p]={error:String(e&&e.message||e)}}
-  renderFiles();
+  softRender();
 }
-function dirTree(p,depth){
+function dirTree(p,depth,noBar){
   const c=S.dirCache[p];
   if(!c){loadDir(p);return `<div class="tnote">${esc(t('fLoadingDir'))}</div>`}
   if(c.loading)return `<div class="tnote">${esc(t('fLoadingDir'))}</div>`;
   if(c.error)return `<div class="tnote err">${esc(t('fDirFail',{e:c.error}))} <button class="btn sm ghost" data-act="dir-refresh" data-key="${esc(p)}">${esc(t('fRefresh'))}</button></div>`;
   if(!c.entries.length)return `<div class="tnote">${esc(t('fDirEmpty'))}</div>`;
   const groups={};c.entries.forEach(en=>{const g=typeOf(en);(groups[g]=groups[g]||[]).push(en)});
-  let h=depth===1?`<div class="tbar"><span>${esc(t('fItems',{n:c.entries.length}))}${c.truncated?' · '+esc(t('fDirTrunc',{n:c.truncated})):''}</span><button class="btn sm ghost" data-act="dir-refresh" data-key="${esc(p)}">${esc(t('fRefresh'))}</button></div>`:'';
+  let h=depth===1&&!noBar?`<div class="tbar"><span>${esc(t('fItems',{n:c.entries.length}))}${c.truncated?' · '+esc(t('fDirTrunc',{n:c.truncated})):''}</span><button class="btn sm ghost" data-act="dir-refresh" data-key="${esc(p)}">${esc(t('fRefresh'))}</button></div>`:'';
   for(const [g] of TYPEG){const xs=groups[g];if(!xs)continue;
     xs.sort((a,b)=>a.name.localeCompare(b.name,lang,{numeric:true}));
     const key=p+'|'+g,closed=S.grpClosed.has(key),lim=S.grpLimit[key]||100;
@@ -360,10 +510,9 @@ function dirTree(p,depth){
 }
 function dirItem(en,depth){
   const [b,bc]=BADGE[typeOf(en)];const open=en.isDir&&S.dirOpen.has(en.path);
-  return `<div class="titem"><span class="ft ${bc}">${b}</span>
-    <div class="tname ${en.isDir?'clickable':''}" title="${esc(en.path)}" ${en.isDir?`data-act="dir-toggle" data-key="${esc(en.path)}" role="button" tabindex="0" aria-expanded="${open}"`:''}>${en.isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${esc(en.name)}</div>
-    <span class="tmeta mono">${en.isDir?'':fmtSize(en.size)}</span><span class="tmeta mono">${en.mtime?fmtDate(en.mtime):''}</span>
-    <span class="tact"><button class="btn sm" data-act="open" data-text="${esc(en.path)}">${esc(t('fOpen'))}</button><button class="btn sm ghost" data-act="copy" data-text="${esc(en.path)}">${esc(t('fCopyPath'))}</button></span></div>
+  return `<div class="titem" draggable="true" data-path="${esc(en.path)}"><span class="ft ${bc}">${b}</span>
+    <div class="tname ${en.isDir?'clickable':'link'}" title="${esc(en.path)}" role="button" tabindex="0" ${en.isDir?`data-act="dir-toggle" data-key="${esc(en.path)}" aria-expanded="${open}"`:`data-act="open" data-text="${esc(en.path)}"`}>${en.isDir?`<span class="chev">${open?'▾':'▸'}</span>`:''}${esc(en.name)}</div>
+    <span class="tmeta mono">${en.isDir?'':fmtSize(en.size)}</span><span class="tmeta mono">${en.mtime?fmtDate(en.mtime):''}</span>${pathActs(en.path)}</div>
     ${open?`<div class="tsub">${depth<10?dirTree(en.path,depth+1):''}</div>`:''}`;
 }
 function catOptions(sel){return cats().map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(catName(c))}</option>`).join('')+`<option value="" ${!sel?'selected':''}>${esc(t('fUncat'))}</option>`}
@@ -381,15 +530,15 @@ function renderFileForm(){
     $('#fb-text').addEventListener('input',upd);upd();$('#fb-text').focus();
     return;
   }
-  const f=F.id?S.files.find(x=>x.id===F.id)||{}:{cat:F.cat!==undefined?F.cat:defCat};
+  const f=F.id?S.files.find(x=>x.id===F.id)||{}:Object.assign({cat:F.cat!==undefined?F.cat:defCat},F.pre||{});
   box.innerHTML=`<form class="panel" id="file-form"><h4>${esc(F.id?t('fEditT'):t('fAdd'))}</h4><div class="formgrid">
-    <label class="wide">${esc(t('fLoc'))}<input class="field mono" id="ff-loc" value="${esc(f.loc||'')}" placeholder="${esc(t('fLocPh'))}"></label>
+    <label class="wide">${esc(t('fLoc'))}<span class="locrow"><input class="field mono" id="ff-loc" value="${esc(f.loc||'')}" placeholder="${esc(t('fLocPh'))}"><button type="button" class="btn" data-act="pick-file">${esc(t('fBrowseFile'))}</button><button type="button" class="btn" data-act="pick-dir">${esc(t('fBrowseDir'))}</button></span></label>
     <label>${esc(t('fName'))}<input class="field" id="ff-name" value="${esc(f.name||'')}" placeholder="${esc(t('fNameHint'))}"></label>
     <label>${esc(t('fCat'))}<select class="field" id="ff-cat">${catOptions(f.cat)}</select></label>
     <label>${esc(t('fTags'))}<input class="field" id="ff-tags" value="${esc((f.tags||[]).join(', '))}" placeholder="${esc(t('fTagsHint'))}"></label>
     <label>${esc(t('fNote'))}<input class="field" id="ff-note" value="${esc(f.note||'')}"></label></div>
-    <div class="formfoot"><span class="hint"></span><button type="button" class="btn" data-act="form-close">${esc(t('cancel'))}</button><button class="btn primary">${esc(t('save'))}</button></div></form>`;
-  $('#ff-loc').focus();
+    <div class="formfoot"><span class="hint">${F.id?'':esc(t('fDropTip'))}</span><button type="button" class="btn" data-act="form-close">${esc(t('cancel'))}</button><button class="btn primary">${esc(t('save'))}</button></div></form>`;
+  $(f.loc&&!F.id?'#ff-name':'#ff-loc').focus();
 }
 const splitTags=s=>[...new Set(String(s||'').split(/[,，、;；]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean))];
 const bulkLines=()=>String(($('#fb-text')||{}).value||'').split(/\r?\n/).map(s=>s.trim().replace(/^"|"$/g,'')).filter(Boolean);
@@ -401,13 +550,13 @@ document.addEventListener('submit',async e=>{
     const body={name,loc,cat:$('#ff-cat').value,tags:splitTags($('#ff-tags').value),note:$('#ff-note').value.trim(),at:Date.now()};
     const F=S.fForm;
     const ok=await W(()=>F.id?S.db.doc('files/'+F.id).update(body):S.db.collection('files').doc().set(body),t('saved'));
-    if(ok){S.fForm=null;renderFileForm()}
+    if(ok){S.fForm=null;renderFileForm();checkPaths()}
   }
   if(id==='bulk-form'){e.preventDefault();
     const lines=bulkLines();if(!lines.length)return;
     const cat=$('#fb-cat').value,tags=splitTags($('#fb-tags').value);$('#fb-go').disabled=true;
     let n=0;const ok=await W(async()=>{for(const loc of lines){await S.db.collection('files').doc().set({name:baseName(loc)||loc,loc,cat,tags,note:'',at:Date.now()});n++}});
-    if(ok){toast(t('fAdded',{n}));S.fForm=null;renderFileForm()}else if($('#fb-go'))$('#fb-go').disabled=false;
+    if(ok){toast(t('fAdded',{n}));S.fForm=null;renderFileForm();checkPaths()}else if($('#fb-go'))$('#fb-go').disabled=false;
   }
   if(id==='catadd-form'||id==='grpadd-form'){e.preventDefault();
     const nm=$(id==='catadd-form'?'#catadd-name':'#grpadd-name').value.trim();if(!nm)return;
@@ -423,8 +572,10 @@ document.addEventListener('submit',async e=>{
   if(id==='imp-form'){e.preventDefault();doImport()}
   if(id==='ph-form'){e.preventDefault();savePhrase()}
 });
-$('#f-q').addEventListener('input',e=>{S.fQ=e.target.value.trim();renderFiles()});
-$('#f-sort').addEventListener('change',e=>{S.fSort=e.target.value;renderFiles()});
+$('#f-q').addEventListener('input',e=>{S.fQ=e.target.value.trim();S.rootLimit=100;renderFiles()});
+$('#f-sort').value=S.fSort;
+$('#f-sort').addEventListener('change',e=>{S.fSort=e.target.value;try{localStorage.setItem('tw-fsort',S.fSort)}catch(err){}renderFiles()});
+$('#f-refresh').onclick=()=>refreshAll();
 $('#f-add').onclick=()=>{S.fForm={mode:'one'};renderFileForm()};
 $('#f-bulk').onclick=()=>{S.fForm={mode:'bulk'};renderFileForm()};
 
@@ -469,19 +620,31 @@ function buildBom(){
   S.bomDocs.forEach(d=>{const b=d.batch||d.id;
     if(!bm[b])bm[b]={id:b,name:d.name||'',manual:b==='manual',at:d.at||0,docs:[],n:0};
     const B=bm[b];B.docs.push(d.id);B.at=Math.max(B.at,d.at||0);
-    (d.rows||[]).forEach((r,i)=>{rows.push(Object.assign({},r,{_d:d.id,_i:i,_b:b,_k:d.id+':'+i}));B.n++})});
+    (d.rows||[]).forEach((r,i)=>{rows.push(Object.assign({},r,{_d:d.id,_i:i,_b:b,_k:d.id+':'+i,_s:['code','name','model','brand','supplier','po','project','note'].map(f=>r[f]==null?'':r[f]).join('\n').toLowerCase()}));B.n++})});
   S.rows=rows;S.batches=Object.values(bm).sort((a,b)=>b.at-a.at);
 }
 const batchName=B=>B?(B.manual?t('bManual'):B.name):'';
 function bomFiltered(){
-  const q=S.bQ.toLowerCase();
+  const ts=terms(S.bQ);
   return S.rows.filter(r=>{
     if(S.bBatch&&r._b!==S.bBatch)return false;
     if(S.bSup&&(r.supplier||'')!==S.bSup)return false;
     if(S.bProj&&(r.project||'')!==S.bProj)return false;
-    if(!q)return true;
-    return ['code','name','model','brand','supplier','po','project','note'].some(f=>String(r[f]||'').toLowerCase().includes(q));
+    return ts.every(x=>r._s.includes(x));
   });
+}
+function bomSort(xs){
+  const {k,d}=S.bSort;
+  const val=r=>k==='amount'?amountOf(r):r[k];
+  return xs.sort((a,b)=>{const x=val(a),y=val(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),lang,{numeric:true}))*d});
+}
+// For each model bought more than once at different prices: which purchase was cheapest.
+function priceRange(){
+  const low={};
+  S.rows.forEach(r=>{if(r.price==null)return;const k=modelKey(r);if(!k)return;const kk=k+'|'+(r.currency||'');const L=low[kk]||(low[kk]={min:r.price,max:r.price});if(r.price<L.min)L.min=r.price;if(r.price>L.max)L.max=r.price});
+  return r=>{if(r.price==null)return '';const k=modelKey(r),L=k&&low[k+'|'+(r.currency||'')];if(!L||L.max<=L.min)return '';
+    if(r.price<=L.min)return ` <span class="pill ok">${esc(t('bLowest'))}</span>`;
+    if(L.min<=0)return '';const p=Math.round((r.price/L.min-1)*100);return p>0?` <span class="above" title="${esc(t('bAbove',{p}))}">+${p}%</span>`:''};
 }
 function renderBom(){
   const bmap=Object.fromEntries(S.batches.map(B=>[B.id,B]));
@@ -500,11 +663,9 @@ function renderBom(){
   const supN=new Set(xs.map(r=>r.supplier).filter(Boolean)).size;
   const modN=new Set(xs.map(modelKey).filter(Boolean)).size;
   $('#b-stats').innerHTML=`<div><div class="k">${esc(t('bRows'))}</div><div class="v">${fmtNum(xs.length,0)}</div></div><div><div class="k">${esc(t('bAmount'))}</div><div class="v" style="font-size:${totStr.length>18?15:19}px">${esc(totStr)}</div></div><div><div class="k">${esc(t('bSup'))}</div><div class="v">${supN}</div></div><div><div class="k">${esc(t('bModels'))}</div><div class="v">${modN}</div></div>`;
-  $('#b-stats').hidden=!S.rows.length;
+  $('#b-stats').hidden=!S.rows.length;$('#b-exp').hidden=!S.rows.length;
   if(!S.rows.length){$('#b-count').textContent='';$('#b-list').innerHTML=emptyBox(t('bEmpty'),`<button class="btn" data-act="b-add">${esc(t('bAddRow'))}</button><button class="btn primary" data-act="b-imp">${esc(t('bImport'))}</button>`)+colsHelp();return}
-  const {k,d}=S.bSort;
-  const val=r=>k==='amount'?amountOf(r):r[k];
-  xs.sort((a,b)=>{const x=val(a),y=val(b);if(x==null||x==='')return 1;if(y==null||y==='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),lang,{numeric:true}))*d});
+  bomSort(xs);const lowTag=priceRange();
   const shown=xs.slice(0,S.bLimit);
   $('#b-count').textContent=t('bShown',{n:shown.length,m:xs.length});
   if(!xs.length){$('#b-list').innerHTML=emptyBox(t('bNoMatch'));return}
@@ -515,7 +676,7 @@ function renderBom(){
   shown.forEach(r=>{const open=S.bOpen===r._k;
     html+=`<tr class="r ${open?'open':''}" data-row="${esc(r._k)}" tabindex="0" aria-expanded="${open}">
       <td class="code">${hl(r.code||'',q)}</td><td class="clip">${hl(r.name||'',q)}</td><td class="clip">${hl(r.model||'',q)}</td><td>${hl(r.brand||'',q)}</td>
-      <td class="n">${r.qty!=null?fmtNum(r.qty)+(r.unit?' '+esc(r.unit):''):''}</td><td class="n">${r.price!=null?fmtNum(r.price):''}${r.currency&&r.price!=null?' <span style="color:var(--faint)">'+esc(r.currency)+'</span>':''}</td><td class="n">${amountOf(r)!=null?fmtNum(amountOf(r)):''}</td>
+      <td class="n">${r.qty!=null?fmtNum(r.qty)+(r.unit?' '+esc(r.unit):''):''}</td><td class="n">${r.price!=null?fmtNum(r.price):''}${r.currency&&r.price!=null?' <span style="color:var(--faint)">'+esc(r.currency)+'</span>':''}${lowTag(r)}</td><td class="n">${amountOf(r)!=null?fmtNum(amountOf(r)):''}</td>
       <td>${hl(r.supplier||'',q)}</td><td class="mono" style="white-space:nowrap;font-size:12.5px">${esc(r.date||'')}</td><td>${hl(r.project||'',q)}</td></tr>`;
     if(open)html+=`<tr class="detail"><td colspan="${cols.length}">${rowDetail(r)}</td></tr>`;
   });
@@ -543,6 +704,15 @@ $('#b-sup').addEventListener('change',e=>{S.bSup=e.target.value;renderBom()});
 $('#b-proj').addEventListener('change',e=>{S.bProj=e.target.value;renderBom()});
 $('#b-add').onclick=()=>{S.bPanel={mode:'row'};renderBomPanel()};
 $('#b-imp').onclick=()=>$('#b-file').click();
+$('#b-exp').onclick=async()=>{
+  const xs=bomSort(bomFiltered());if(!xs.length||!window.XLSX)return;
+  const aoa=[FIELDS.map(f=>t('f_'+f))].concat(xs.map(r=>FIELDS.map(f=>{const v=f==='amount'?amountOf(r):r[f];return v==null?'':v})));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=FIELDS.map(f=>({wch:f==='name'||f==='model'?30:14}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'BOM');
+  const d=new Date(),stamp=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  try{const p=await window.api.saveFile('BOM-'+stamp+'.xlsx',new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})));if(p)toast(t('dExported',{p}))}
+  catch(e){console.error(e);toast(t('saveFail'))}
+};
 $('#b-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)readFile(f)});
 
 function renderBomPanel(){
@@ -641,8 +811,8 @@ async function saveBomRow(){
 /* ================= PHRASES ================= */
 function phraseMatches(p){
   if(S.pCat!=='all'&&p.cat!==S.pCat)return false;
-  if(!S.pQ)return true;const q=S.pQ.toLowerCase();
-  return Object.values(p.t||{}).concat([p.note||'']).some(x=>String(x).toLowerCase().includes(q));
+  const ts=terms(S.pQ);if(!ts.length)return true;
+  const k=Object.values(p.t||{}).concat([p.note||'']).join('\n').toLowerCase();return ts.every(x=>k.includes(x));
 }
 function renderPhrases(){
   const cnt=c=>S.phrases.filter(p=>c==='all'||p.cat===c).length;
@@ -707,6 +877,19 @@ document.addEventListener('click',async e=>{
     case 'dir-refresh':Object.keys(S.dirCache).forEach(k=>{if(k===d.key||k.startsWith(d.key.replace(/[\\/]+$/,'')+'\\')||k.startsWith(d.key.replace(/[\\/]+$/,'')+'/'))delete S.dirCache[k]});renderFiles();break;
     case 'grp-toggle':if(S.grpClosed.has(d.key))S.grpClosed.delete(d.key);else S.grpClosed.add(d.key);renderFiles();break;
     case 'grp-more':S.grpLimit[d.key]=(S.grpLimit[d.key]||100)+200;renderFiles();break;
+    case 'reveal':window.api.reveal(d.text);break;
+    case 'pin':S.fForm={mode:'one',pre:{loc:d.text}};renderFileForm();$('#f-form').scrollIntoView({block:'nearest'});break;
+    case 'root-pick':{const ps=await window.api.pick({dir:true,from:S.root.path});if(ps&&ps[0]){S.confirm=null;await W(()=>S.db.doc('config/root').set({path:ps[0]}))}break}
+    case 'root-refresh':refreshAll();break;
+    case 'root-remove':S.confirm='root-rm';renderFiles();break;
+    case 'root-remove-yes':if(await W(()=>S.db.doc('config/root').delete())){S.confirm=null;renderFiles()}break;
+    case 'root-more':S.rootLimit+=300;renderFiles();break;
+    case 'pick-file':case 'pick-dir':{const ps=await window.api.pick({dir:d.act==='pick-dir'});if(!ps||!ps.length||!$('#ff-loc'))break;
+      if(ps.length===1||(S.fForm&&S.fForm.id)){$('#ff-loc').value=ps[0];$('#ff-name').focus()}
+      else{const cat=$('#ff-cat').value;S.fForm=null;renderFileForm();await addPaths(ps,cat)}break}
+    case 'recent-clear':S.recent=[];try{localStorage.removeItem('tw-recent')}catch(err){}renderRecent();break;
+    case 'fg-all-close':cats().forEach(c=>S.fClosed.add(c.id));S.fClosed.add('_none');saveClosed();renderFiles();break;
+    case 'fg-all-open':S.fClosed=new Set(S.fClosed.has('_root')?['_root']:[]);saveClosed();renderFiles();break;
     case 'unconfirm':S.confirm=null;renderData();break;
     case 'cat-add':S.confirm='cat-add';renderFiles();$('#catadd-name').focus();break;
     case 'cat-del':S.confirm='cat:'+id;renderFiles();break;
@@ -737,36 +920,73 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.r,[role="button"]')){e.preventDefault();e.target.click()}});
 
-/* ---- drag: entries between groups, groups to reorder ---- */
+// Shortcuts: Ctrl+F search · Ctrl+N new · Ctrl+1/2/3 tabs · F5 refresh · Esc cancel
+document.addEventListener('keydown',e=>{
+  const v=curView(),sq=$({files:'#f-q',bom:'#b-q',phrases:'#p-q'}[v]);
+  const inField=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
+    const k=e.key.toLowerCase();
+    if(k==='f'||k==='k'){e.preventDefault();sq.focus();sq.select();return}
+    if(k==='n'){e.preventDefault();$({files:'#f-add',bom:'#b-add',phrases:'#p-add'}[v]).click();return}
+    if(k==='1'||k==='2'||k==='3'){e.preventDefault();location.hash='#'+['files','bom','phrases'][+k-1];return}
+    if(k==='r'){e.preventDefault();refreshAll();return}
+  }
+  if(e.key==='F5'){e.preventDefault();refreshAll();return}
+  if(e.key==='/'&&!inField){e.preventDefault();sq.focus();sq.select();return}
+  if(e.key==='Escape'){if(S.confirm){S.confirm=null;renderData()}else if(inField&&!e.target.value)e.target.blur()}
+});
+
+/* ---- drag: entries between groups, groups to reorder, files in from Explorer ---- */
 let drag=null;
 const clearMarks=()=>document.querySelectorAll('.dragover,.drop-before,.drop-after').forEach(el=>el.classList.remove('dragover','drop-before','drop-after'));
+const elOf=e=>e.target&&e.target.closest?e.target:(e.target&&e.target.parentElement)||document.body;
 document.addEventListener('dragstart',e=>{
   const el=e.target&&e.target.closest?e.target:null;if(!el)return;
   if(el.matches('.fgh[data-gid]'))drag={type:'group',id:el.dataset.gid,el:el.closest('.fgrp')};
   else if(el.matches('.frow[data-fid]'))drag={type:'file',id:el.dataset.fid,el};
+  else if(el.matches('.titem[data-path]'))drag={type:'path',id:el.dataset.path,el}; // a file in a folder: dropping it on a group registers it there
   else return;
-  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag.id);
+  e.dataTransfer.effectAllowed=drag.type==='path'?'copy':'move';e.dataTransfer.setData('text/plain',drag.id);
   setTimeout(()=>drag&&drag.el.classList.add('dragging'),0);
 });
 document.addEventListener('dragover',e=>{
-  if(!drag){e.preventDefault();e.dataTransfer.dropEffect='none';return} // files dragged in from Explorer: never navigate away
+  const el=elOf(e);
+  if(!drag){ // from outside the app: files and folders from Explorer, links from a browser. Never navigate away.
+    e.preventDefault();clearMarks();
+    const ty=[...(e.dataTransfer.types||[])],v=curView(),files=ty.includes('Files');
+    if(v==='files'&&(files||ty.includes('text/uri-list')||ty.includes('text/plain'))){e.dataTransfer.dropEffect='copy';(el.closest('[data-drop-cat]')||$('#f-list')).classList.add('dragover')}
+    else if(v==='bom'&&files){e.dataTransfer.dropEffect='copy';$('#b-list').classList.add('dragover')}
+    else e.dataTransfer.dropEffect='none';
+    return}
   clearMarks();
-  if(drag.type==='file'){const tg=e.target.closest('[data-drop-cat]');if(!tg)return;e.preventDefault();tg.classList.add('dragover')}
-  else{const tg=e.target.closest('.fgrp[data-gsec]');if(!tg||tg.dataset.gsec===drag.id)return;e.preventDefault();
+  if(drag.type!=='group'){const tg=el.closest('[data-drop-cat]');if(!tg)return;e.preventDefault();tg.classList.add('dragover')}
+  else{const tg=el.closest('.fgrp[data-gsec]');if(!tg||tg.dataset.gsec===drag.id)return;e.preventDefault();
     const r=tg.getBoundingClientRect();tg.classList.add(e.clientY<r.top+Math.min(r.height/2,40)?'drop-before':'drop-after')}
 });
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)clearMarks()});
 document.addEventListener('drop',async e=>{
   e.preventDefault();
-  if(!drag)return;
+  const el=elOf(e);
+  if(!drag){
+    clearMarks();const v=curView(),dt=e.dataTransfer;
+    if(v==='bom'){const fs=[...(dt.files||[])],f=fs.find(x=>/\.(xlsx|xls|csv)$/i.test(x.name));if(f)readFile(f);else if(fs.length)toast(t('bParseFail'));return}
+    if(v!=='files')return;
+    const paths=extPaths(dt);if(!paths.length)return;
+    const tg=el.closest('[data-drop-cat]');
+    await addPaths(paths,tg?tg.dataset.dropCat:(['all','_none','_root'].includes(S.fCat)?'':S.fCat));
+    return}
   const d=drag;drag=null;
   if(d.type==='file'){
-    const tg=e.target.closest('[data-drop-cat]');clearMarks();if(!tg)return;
+    const tg=el.closest('[data-drop-cat]');clearMarks();if(!tg)return;
     const f=S.files.find(x=>x.id===d.id);const to=tg.dataset.dropCat;if(!f)return;
     const ids=new Set(cats().map(c=>c.id));const from=ids.has(f.cat)?f.cat:'';if(from===to)return;
     const c=cats().find(x=>x.id===to);
     await W(()=>S.db.doc('files/'+f.id).update({cat:to}),t('gMoved',{name:c?catName(c):t('fUncat')}));
+  }else if(d.type==='path'){
+    const tg=el.closest('[data-drop-cat]');clearMarks();if(!tg)return;
+    await addPaths([d.id],tg.dataset.dropCat);
   }else{
-    const tg=e.target.closest('.fgrp[data-gsec]');const before=tg&&tg.classList.contains('drop-before');clearMarks();if(!tg||tg.dataset.gsec===d.id)return;
+    const tg=el.closest('.fgrp[data-gsec]');const before=tg&&tg.classList.contains('drop-before');clearMarks();if(!tg||tg.dataset.gsec===d.id)return;
     const list=cats().map(c=>Object.assign({},c));const i=list.findIndex(c=>c.id===d.id);if(i<0)return;
     const [moved]=list.splice(i,1);let j=list.findIndex(c=>c.id===tg.dataset.gsec);if(j<0)return;if(!before)j++;list.splice(j,0,moved);
     await W(()=>S.db.doc('config/files').set({cats:list}));
@@ -783,6 +1003,11 @@ async function init(){
   db.doc('config/files').onSnapshot(s=>{const v=s.exists&&s.data();S.cats=v&&Array.isArray(v.cats)?v.cats:null;renderFiles()});
   db.collection('bom').onSnapshot(s=>{S.bomDocs=s.docs.map(x=>Object.assign({id:x.id},x.data()));buildBom();renderBom()});
   db.collection('phrases').onSnapshot(s=>{S.phrases=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderPhrases()});
+  db.doc('config/root').onSnapshot(s=>{const v=s.exists&&s.data(),p=v&&typeof v.path==='string'?v.path:'';if(p!==S.root.path){S.root=newRoot(p);S.rootLimit=100;if(p)scanRoot(true)}renderFiles()});
+  setTimeout(checkPaths,200);
 }
-applyStatic();setView(location.hash.slice(1));renderAll();init();
+let startView='';try{startView=localStorage.getItem('tw-view')||''}catch(e){}
+applyStatic();setView(location.hash.slice(1)||startView);renderAll();init();
+// The search bar stays under the top bar while scrolling, however tall the top bar is.
+new ResizeObserver(()=>document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px')).observe($('.top'));
 })();

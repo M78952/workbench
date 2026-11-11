@@ -50,7 +50,7 @@ button{cursor:pointer}
 
 main{padding-block:16px 56px}
 .view{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
-.side{position:sticky;top:70px;display:flex;flex-direction:column;gap:14px}
+.side{position:sticky;top:calc(var(--toph,54px) + 16px);display:flex;flex-direction:column;gap:14px}
 .side h3{font-size:12px;letter-spacing:.06em;color:var(--faint);margin:0 0 4px 10px;font-weight:500}
 .cats{display:flex;flex-direction:column;gap:1px}
 .cat{display:flex;align-items:center;gap:6px;border:0;background:none;text-align:left;padding:7px 10px;border-radius:7px;color:var(--muted);font-size:13.5px;width:100%}
@@ -140,18 +140,50 @@ button.tag:hover{background:var(--sel);color:var(--fg)}
 .tgh:hover{color:var(--fg)}
 .tgh:focus-visible{outline:2px solid var(--info)}
 .tgh .n{font-family:var(--font-data);font-size:11.5px;color:var(--faint);font-weight:400;margin-left:4px}
-.titem{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 92px 150px;gap:10px;align-items:center;padding:3px 6px 3px 18px;font-size:13px;border-radius:6px}
+.titem{display:grid;grid-template-columns:40px minmax(0,1fr) 72px 92px;gap:10px;align-items:center;padding:3px 6px 3px 18px;font-size:13px;border-radius:6px}
 .titem:hover{background:var(--surface)}
 .titem .ft{font-size:10px;padding:1px 0}
 .tname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tname.clickable{font-weight:500}
 .tmeta{font-size:11.5px;color:var(--faint);text-align:right;white-space:nowrap}
-.tact{display:flex;gap:4px;justify-content:flex-end;visibility:hidden}
-.titem:hover .tact,.titem:focus-within .tact{visibility:visible}
 .tsub{margin-left:38px;border-left:1px solid var(--line);padding-left:8px}
 .tnote{font-size:12.5px;color:var(--faint);padding:6px 4px}
 .tnote.err{color:var(--bad)}
 .tmore{margin:2px 0 4px 18px}
+
+.toolbar{position:sticky;top:var(--toph,54px);z-index:4;background:var(--bg);padding-block:8px;margin-block:-8px}
+#f-form,#b-panel,#p-form{scroll-margin-top:calc(var(--toph,54px) + 64px)}
+#f-count{display:flex;align-items:center;gap:2px;min-height:22px}
+#f-count:empty{display:none}
+#f-count .sp{flex:1}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.link{cursor:pointer}
+.link:hover{color:var(--info);text-decoration:underline}
+.fact .sec{display:flex;gap:4px;visibility:hidden}
+.frow:hover .sec,.frow:focus-within .sec{visibility:visible}
+.locrow{display:flex;gap:6px}
+.formgrid .locrow .field{flex:1;min-width:0;width:auto}
+.rootnone{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:8px 14px;font-size:12.5px;color:var(--muted)}
+.rootnone span{flex:1}
+.rootsec .fgh{background:var(--info-soft)}
+.rstat{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rpath{font-size:12px;color:var(--faint);padding:2px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fgt.static{cursor:default}
+.fgt .pill{font-weight:500}
+.cat .pill{font-size:10.5px;padding:0 5px}
+.titem{position:relative}
+.titem.hit{grid-template-columns:40px minmax(0,1fr)}
+.titem[draggable="true"]{cursor:default}
+.tact{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:none;gap:4px;background:var(--surface);padding:2px 2px 2px 10px;border-radius:6px}
+.titem:hover .tact,.titem:focus-within .tact{display:flex}
+.tdir{margin-left:10px;font-family:var(--font-data);font-size:11.5px;color:var(--faint);font-weight:400}
+.tree.hits{padding-left:14px}
+#f-list{min-height:8px}
+#f-list.dragover,#b-list.dragover{outline:2px dashed var(--info);outline-offset:6px;border-radius:10px}
+.chip.rc{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.above{font-size:11px;color:var(--warn);margin-left:4px}
+td .pill{margin-left:4px}
+
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stats div{background:var(--surface);padding:10px 14px}
@@ -240,12 +272,16 @@ mark{background:var(--hl);color:inherit;border-radius:2px}
       <div class="toolbar">
         <input class="search" id="f-q" type="search" data-ip="fSearch">
         <select class="field" id="f-sort"><option value="new" data-i="fSortNew"></option><option value="name" data-i="fSortName"></option></select>
+        <button class="btn" id="f-refresh" data-i="fRefresh" title="F5"></button>
         <button class="btn" id="f-bulk" data-i="fBulk"></button>
         <button class="btn primary" id="f-add" data-i="fAdd"></button>
       </div>
+      <div class="langchips" id="f-recent" hidden></div>
       <div id="f-form"></div>
+      <div id="f-root"></div>
       <div class="count" id="f-count"></div>
       <div id="f-list"></div>
+      <div id="f-rootq"></div>
     </div>
   </section>
 
@@ -258,6 +294,7 @@ mark{background:var(--hl);color:inherit;border-radius:2px}
         <input class="search" id="b-q" type="search" data-ip="bSearch">
         <select class="field" id="b-sup"></select>
         <select class="field" id="b-proj"></select>
+        <button class="btn" id="b-exp" data-i="bExport" hidden></button>
         <button class="btn" id="b-add" data-i="bAddRow"></button>
         <button class="btn primary" id="b-imp" data-i="bImport"></button>
         <input type="file" id="b-file" accept=".xlsx,.xls,.csv" hidden>

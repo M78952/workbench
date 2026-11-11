@@ -122,4 +122,6 @@ module.exports = async function run(win, app, mergeInto) {
   try { go = await win.webContents.executeJavaScript(groups); } catch (e) { gerr = String(e); }
   let cfg = null; try { cfg = JSON.parse(fs.readFileSync(path.join(dataDir, 'config.json'), 'utf8')).files.cats.slice(0, 2).map((c) => typeof c.name === 'string' ? c.name : c.name['zh-TW']); } catch (e) { cfg = String(e); }
   console.log('SMOKEGRP ' + JSON.stringify({ go, gerr, cfgFirstTwo: cfg }));
+
+  await require('./smoke-more.js')(win, app, root);
 };
