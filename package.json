@@ -1,8 +1,8 @@
 {
   "name": "workbench",
   "productName": "工作臺",
-  "version": "1.3.0",
-  "description": "工作臺：文件分類、BOM 物料、常用語",
+  "version": "1.4.0",
+  "description": "工作臺：文件分類、BOM 物料、比價、常用語",
   "main": "main.js",
   "private": true,
   "scripts": {
@@ -20,6 +20,7 @@
     "productName": "工作臺",
     "files": [
       "main.js",
+      "shop.js",
       "preload.js",
       "renderer/**",
       "seed/**"
@@ -42,5 +43,8 @@
     "portable": {
       "artifactName": "工作臺-${version}-免安裝版.${ext}"
     }
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
   }
 }

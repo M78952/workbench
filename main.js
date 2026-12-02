@@ -6,7 +6,8 @@ const fs = require('fs');
 
 if (process.env.WB_USERDATA) app.setPath('userData', process.env.WB_USERDATA);
 
-const COLS = ['files', 'config', 'bom', 'phrases'];
+const COLS = ['files', 'config', 'bom', 'phrases', 'compare'];
+const shop = require('./shop.js');
 const EXEC_RE = /\.(exe|bat|cmd|com|ps1|psm1|vbs|vbe|js|jse|wsf|wsh|msi|msp|scr|lnk|jar|hta|cpl|reg|pif)$/i;
 let win = null;
 
@@ -267,6 +268,8 @@ function createWindow() {
   });
   if (st.max) win.maximize();
   win.on('close', saveState);
+  // The platform windows used for price comparison stay hidden in the background; they go when the app does.
+  win.on('closed', () => { shop.closeAll(); app.quit(); });
   win.webContents.on('did-finish-load', () => { if (st.zoom) win.webContents.setZoomLevel(st.zoom); });
   // Ctrl + / Ctrl - / Ctrl 0: text size.
   win.webContents.on('before-input-event', (ev, input) => {

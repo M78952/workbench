@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
+const VIEWS=['files','bom','compare','phrases'];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
@@ -176,6 +177,104 @@ fClear:['清空','清空','Clear','Effacer','Leeren','クリア'],
 fDropTip:['也可以把文件或文件夾從資源管理器直接拖進來。','也可以把文件或文件夹从资源管理器直接拖进来。','You can also drag files or folders in from Explorer.','Vous pouvez aussi glisser des fichiers ou dossiers depuis l’Explorateur.','Dateien oder Ordner können auch aus dem Explorer hereingezogen werden.','エクスプローラーからファイルやフォルダをドラッグして追加することもできます。'],
 bExport:['導出結果','导出结果','Export results','Exporter les résultats','Ergebnisse exportieren','結果を書き出す'],
 bAbove:['比最低價高 {p}%','比最低价高 {p}%','{p}% above the lowest price','{p} % au-dessus du prix le plus bas','{p} % über dem günstigsten Preis','最安値より {p}% 高い'],
+tabCmp:['比價','比价','Price check','Comparer les prix','Preisvergleich','価格比較'],
+cPf:['平台','平台','Platforms','Plateformes','Plattformen','プラットフォーム'],
+cHist:['最近比價','最近比价','Recent checks','Comparaisons récentes','Letzte Vergleiche','最近の比較'],
+cHistNone:['還沒有比價記錄','还没有比价记录','No checks yet','Aucune comparaison','Noch keine Vergleiche','まだ履歴はありません'],
+cQ:['輸入物料型號，例如 SFP-10G-LR','输入物料型号，例如 SFP-10G-LR','Part number, e.g. SFP-10G-LR','Référence, p. ex. SFP-10G-LR','Typenbezeichnung, z. B. SFP-10G-LR','型番を入力（例：SFP-10G-LR）'],
+cQty:['數量','数量','Qty','Qté','Menge','数量'],
+cGo:['開始比價','开始比价','Compare prices','Comparer','Preise vergleichen','比較する'],
+cSet:['模型設置','模型设置','Model settings','Réglages du modèle','Modell-Einstellungen','モデル設定'],
+cNoAI:['先設置大模型 API（服務商、模型和 API Key）才能比價','先设置大模型 API（服务商、模型和 API Key）才能比价','Set up the model API first (provider, model and API key)','Configurez d’abord l’API du modèle (fournisseur, modèle, clé)','Zuerst die Modell-API einrichten (Anbieter, Modell, API-Schlüssel)','先にモデル API（提供元・モデル・API キー）を設定してください'],
+cNoPf:['至少選一個平台','至少选一个平台','Choose at least one platform','Choisissez au moins une plateforme','Mindestens eine Plattform wählen','プラットフォームを 1 つ以上選んでください'],
+cLogin:['登錄','登录','Sign in','Connexion','Anmelden','ログイン'],
+cLoginTip:['淘寶、京東、1688、拼多多一般要登錄後才能搜索。點「登錄」在彈出的窗口裡登錄一次，之後會記住。','淘宝、京东、1688、拼多多一般要登录后才能搜索。点「登录」在弹出的窗口里登录一次，之后会记住。','Taobao, JD, 1688 and Pinduoduo usually need you to sign in before searching. Click “Sign in” and log in once in the window that opens; it’s remembered.','Taobao, JD, 1688 et Pinduoduo demandent en général une connexion. Cliquez sur « Connexion » et connectez-vous une fois dans la fenêtre ; c’est mémorisé.','Taobao, JD, 1688 und Pinduoduo verlangen meist eine Anmeldung. Auf „Anmelden“ klicken und sich einmal im Fenster anmelden; das bleibt gespeichert.','Taobao・JD・1688・Pinduoduo は通常ログインが必要です。「ログイン」から一度ログインすれば記憶されます。'],
+pf_lcsc:['立創商城','立创商城','LCSC (立创商城)','LCSC (立创商城)','LCSC (立创商城)','LCSC（立創商城）'],
+pf_taobao:['淘寶/天貓','淘宝/天猫','Taobao / Tmall','Taobao / Tmall','Taobao / Tmall','淘宝 / 天猫'],
+pf_jd:['京東','京东','JD.com','JD.com','JD.com','京東（JD）'],
+pf_a1688:['1688','1688','1688','1688','1688','1688'],
+pf_pdd:['拼多多','拼多多','Pinduoduo','Pinduoduo','Pinduoduo','拼多多'],
+st_load:['正在打開搜索頁…','正在打开搜索页…','Opening the search page…','Ouverture de la page…','Suchseite wird geöffnet…','検索ページを開いています…'],
+st_read:['讀到 {n} 個商品，正在用 AI 整理…','读到 {n} 个商品，正在用 AI 整理…','Found {n} listings, sorting them out with AI…','{n} annonces trouvées, analyse par l’IA…','{n} Angebote gefunden, KI wertet aus…','{n} 件の商品を AI で整理中…'],
+st_need:['需要登錄或驗證：點「打開窗口」處理好後，再點「繼續」','需要登录或验证：点「打开窗口」处理好后，再点「继续」','Needs sign-in or a check: click “Open window”, finish it, then “Continue”','Connexion ou vérification requise : « Ouvrir la fenêtre », puis « Continuer »','Anmeldung oder Prüfung nötig: „Fenster öffnen“, erledigen, dann „Weiter“','ログインまたは認証が必要です。「ウィンドウを開く」で済ませてから「続行」'],
+st_empty:['沒有找到商品','没有找到商品','No listings found','Aucune annonce trouvée','Keine Angebote gefunden','商品が見つかりません'],
+st_fail:['失敗：{e}','失败：{e}','Failed: {e}','Échec : {e}','Fehlgeschlagen: {e}','失敗：{e}'],
+st_ai:['AI 整理失敗：{e}','AI 整理失败：{e}','AI step failed: {e}','Échec de l’IA : {e}','KI-Auswertung fehlgeschlagen: {e}','AI の整理に失敗：{e}'],
+st_done:['{n} 個商品，{m} 個符合條件','{n} 个商品，{m} 个符合条件','{n} listings, {m} match your filters','{n} annonces, {m} correspondent','{n} Angebote, {m} passen','{n} 件中 {m} 件が条件に合致'],
+cShow:['打開窗口','打开窗口','Open window','Ouvrir la fenêtre','Fenster öffnen','ウィンドウを開く'],
+cGoOn:['繼續','继续','Continue','Continuer','Weiter','続行'],
+cRetry:['重試','重试','Retry','Réessayer','Erneut','再試行'],
+cExact:['只要型號完全一致','只要型号完全一致','Exact part number only','Référence exacte uniquement','Nur exakte Typenbezeichnung','型番が完全一致のみ'],
+cOfficial:['只看官方/自營/旗艦店','只看官方/自营/旗舰店','Official / flagship stores only','Boutiques officielles uniquement','Nur offizielle Shops','公式・直営店のみ'],
+cMinRate:['好評率不低於 %','好评率不低于 %','Min. positive rating %','Avis positifs min. %','Mind. positive Bewertungen %','高評価率の下限 %'],
+cMinSales:['銷量不低於','销量不低于','Min. sales','Ventes min.','Mind. Verkäufe','販売数の下限'],
+cStrict:['沒有好評或銷量數據的也排除','没有好评或销量数据的也排除','Also exclude listings without rating or sales data','Exclure aussi les annonces sans données','Auch Angebote ohne Daten ausschließen','評価・販売数データのないものも除外'],
+cSort:['排序','排序','Sort','Tri','Sortierung','並べ替え'],
+cSortPrice:['價格從低到高','价格从低到高','Price, low to high','Prix croissant','Preis aufsteigend','価格の安い順'],
+cSortSales:['銷量從高到低','销量从高到低','Sales, high to low','Ventes décroissantes','Verkäufe absteigend','販売数の多い順'],
+cSortRate:['好評率從高到低','好评率从高到低','Rating, high to low','Avis décroissants','Bewertung absteigend','評価の高い順'],
+cExtra:['額外要求','额外要求','Other requirements','Autres exigences','Weitere Anforderungen','その他の条件'],
+cExtraPh:['給 AI 參考，例如：要原裝正品、能開發票、發貨快','给 AI 参考，例如：要原装正品、能开发票、发货快','For the AI, e.g. genuine only, invoice needed, fast shipping','Pour l’IA, p. ex. d’origine, facture, livraison rapide','Für die KI, z. B. Originalware, Rechnung, schneller Versand','AI への条件（例：純正品、領収書可、発送が早い）'],
+cBest:['最優惠','最优惠','Best deal','Meilleure offre','Bestes Angebot','おすすめ'],
+cByAI:['AI 推薦','AI 推荐','picked by AI','choisi par l’IA','von der KI gewählt','AI 推奨'],
+cByPrice:['符合條件的最低價','符合条件的最低价','Lowest price matching your filters','Prix le plus bas correspondant','Günstigster passender Preis','条件に合う最安値'],
+cRepick:['按當前條件重新推薦','按当前条件重新推荐','Pick again with these filters','Rechoisir avec ces filtres','Mit diesen Filtern neu wählen','この条件で選び直す'],
+cPicking:['AI 正在挑選…','AI 正在挑选…','AI is picking…','L’IA choisit…','KI wählt aus…','AI が選定中…'],
+cPickFail:['AI 推薦失敗（{e}），這裡按價格選出','AI 推荐失败（{e}），这里按价格选出','AI pick failed ({e}); chosen by price instead','Échec de l’IA ({e}) ; choisi par le prix','KI-Auswahl fehlgeschlagen ({e}); nach Preis gewählt','AI の選定に失敗（{e}）。価格で選びました'],
+cAlt:['也可以考慮：','也可以考虑：','Also worth a look:','À considérer aussi :','Auch interessant:','ほかの候補：'],
+cNone:['沒有符合條件的商品，可以放寬篩選條件看看。','没有符合条件的商品，可以放宽筛选条件看看。','Nothing matches your filters. Try relaxing them.','Rien ne correspond. Essayez d’assouplir les filtres.','Nichts passt. Filter lockern.','条件に合う商品がありません。条件を緩めてみてください。'],
+cHistBom:['BOM 裡的歷史最低採購價：{p}（{s}，{d}）','BOM 里的历史最低采购价：{p}（{s}，{d}）','Lowest price paid in your BOM: {p} ({s}, {d})','Prix le plus bas payé (BOM) : {p} ({s}, {d})','Niedrigster bezahlter Preis (BOM): {p} ({s}, {d})','BOM 上の過去最安購入価格：{p}（{s}、{d}）'],
+cColTitle:['商品','商品','Listing','Annonce','Angebot','商品'],
+cColShop:['店鋪','店铺','Store','Boutique','Shop','ショップ'],
+cColPrice:['單價','单价','Unit price','Prix unitaire','Stückpreis','単価'],
+cColSales:['銷量','销量','Sales','Ventes','Verkäufe','販売数'],
+cColRate:['好評','好评','Rating','Avis','Bewertung','評価'],
+cColMatch:['型號','型号','Part no.','Référence','Typ','型番'],
+cOpenItem:['打開商品','打开商品','Open listing','Ouvrir l’annonce','Angebot öffnen','商品を開く'],
+cCopyLink:['複製鏈接','复制链接','Copy link','Copier le lien','Link kopieren','リンクをコピー'],
+cShowOut:['顯示不符合條件的 {n} 個','显示不符合条件的 {n} 个','Show {n} that don’t match','Afficher les {n} exclues','{n} unpassende anzeigen','条件外の {n} 件を表示'],
+cHideOut:['隱藏不符合條件的','隐藏不符合条件的','Hide non-matching','Masquer les exclues','Unpassende ausblenden','条件外を隠す'],
+cCount:['共 {n} 個商品，{m} 個符合條件','共 {n} 个商品，{m} 个符合条件','{n} listings, {m} match','{n} annonces, {m} correspondent','{n} Angebote, {m} passen','全 {n} 件、条件に合うもの {m} 件'],
+w_noMatch:['型號不符','型号不符','different part','autre référence','anderes Teil','型番違い'],
+w_similar:['相近型號','相近型号','similar part','référence proche','ähnliches Teil','類似型番'],
+w_noPrice:['沒有價格','没有价格','no price','pas de prix','kein Preis','価格なし'],
+w_rate:['好評率低','好评率低','low rating','avis faibles','niedrige Bewertung','評価が低い'],
+w_sales:['銷量低','销量低','low sales','peu de ventes','wenig Verkäufe','販売数が少ない'],
+w_official:['非官方店','非官方店','not official','non officielle','nicht offiziell','公式店ではない'],
+w_nodata:['缺少數據','缺少数据','no data','pas de données','keine Daten','データなし'],
+cOfficialTag:['官方/自營','官方/自营','official','officielle','offiziell','公式'],
+cEmpty:['輸入物料型號後點「開始比價」。工作臺會打開選中的平台搜索，讀取各家店鋪的價格、銷量和好評，由大模型整理後挑出最優惠的。','输入物料型号后点「开始比价」。工作台会打开选中的平台搜索，读取各家店铺的价格、销量和好评，由大模型整理后挑出最优惠的。','Enter a part number and click “Compare prices”. Workbench searches the chosen platforms, reads each store’s price, sales and rating, and the model picks the best deal.','Saisissez une référence puis « Comparer ». L’application cherche sur les plateformes choisies, lit prix, ventes et avis de chaque boutique, et le modèle choisit la meilleure offre.','Typenbezeichnung eingeben und „Preise vergleichen“ klicken. Die gewählten Plattformen werden durchsucht, Preis, Verkäufe und Bewertung jedes Shops gelesen, und das Modell wählt das beste Angebot.','型番を入力して「比較する」を押すと、選んだプラットフォームを検索し、各ショップの価格・販売数・評価を読み取って、モデルが最もお得な商品を選びます。'],
+cNoItems:['這次沒有讀到商品。','这次没有读到商品。','No listings were read this time.','Aucune annonce lue.','Diesmal keine Angebote gelesen.','今回は商品を読み取れませんでした。'],
+bCmp:['比價','比价','Compare prices','Comparer les prix','Preise vergleichen','価格比較'],
+sTitle:['大模型設置','大模型设置','Model API','API du modèle','Modell-API','モデル API'],
+sProv:['服務商','服务商','Provider','Fournisseur','Anbieter','提供元'],
+sp_claude:['Claude（Anthropic）','Claude（Anthropic）','Claude (Anthropic)','Claude (Anthropic)','Claude (Anthropic)','Claude（Anthropic）'],
+sp_deepseek:['DeepSeek','DeepSeek','DeepSeek','DeepSeek','DeepSeek','DeepSeek'],
+sp_qwen:['通義千問','通义千问','Qwen (Alibaba)','Qwen (Alibaba)','Qwen (Alibaba)','通義千問（Qwen）'],
+sp_kimi:['Kimi（月之暗面）','Kimi（月之暗面）','Kimi (Moonshot)','Kimi (Moonshot)','Kimi (Moonshot)','Kimi（Moonshot）'],
+sp_other:['其他（兼容 OpenAI 格式）','其他（兼容 OpenAI 格式）','Other (OpenAI-compatible)','Autre (compatible OpenAI)','Andere (OpenAI-kompatibel)','その他（OpenAI 互換）'],
+sBase:['接口地址','接口地址','API address','Adresse de l’API','API-Adresse','API アドレス'],
+sBaseClaude:['留空表示官方地址；用中轉服務時填在這裡','留空表示官方地址；用中转服务时填在这里','Leave empty for the official address, or enter a relay address','Vide = adresse officielle ; sinon adresse relais','Leer = offizielle Adresse; sonst Relay-Adresse','空欄で公式アドレス。中継サービスはここに入力'],
+sModel:['模型','模型','Model','Modèle','Modell','モデル'],
+sKeyKeep:['已保存，不修改請留空','已保存，不修改请留空','Saved; leave empty to keep it','Enregistrée ; laisser vide pour la garder','Gespeichert; leer lassen zum Behalten','保存済み。変更しない場合は空欄'],
+sKeyTip:['API Key 只保存在這台電腦上，用 Windows 加密存儲，導出數據時不會帶上。每次比價按用量向服務商計費。','API Key 只保存在这台电脑上，用 Windows 加密存储，导出数据时不会带上。每次比价按用量向服务商计费。','The API key stays on this PC, encrypted by Windows, and is never exported. Your provider bills each check by usage.','La clé reste sur ce PC, chiffrée par Windows, et n’est jamais exportée. Chaque comparaison est facturée par le fournisseur.','Der Schlüssel bleibt verschlüsselt auf diesem PC und wird nie exportiert. Jeder Vergleich wird vom Anbieter nach Nutzung berechnet.','API キーはこの PC に Windows の暗号化で保存され、書き出しには含まれません。比較ごとに提供元の従量課金が発生します。'],
+sTest:['測試連接','测试连接','Test connection','Tester','Verbindung testen','接続テスト'],
+sTestOk:['連接正常（{m}）','连接正常（{m}）','Connection works ({m})','Connexion OK ({m})','Verbindung OK ({m})','接続 OK（{m}）'],
+sTestFail:['連接失敗：{e}','连接失败：{e}','Connection failed: {e}','Échec de connexion : {e}','Verbindung fehlgeschlagen: {e}','接続失敗：{e}'],
+e_nokey:['還沒有填 API Key','还没有填 API Key','No API key yet','Pas encore de clé API','Noch kein API-Schlüssel','API キーが未入力です'],
+e_nomodel:['還沒有填模型','还没有填模型','No model set','Aucun modèle','Kein Modell','モデルが未入力です'],
+e_nobase:['接口地址不對','接口地址不对','Invalid API address','Adresse API invalide','Ungültige API-Adresse','API アドレスが正しくありません'],
+e_auth:['API Key 無效或沒有權限','API Key 无效或没有权限','API key invalid or not allowed','Clé API invalide ou non autorisée','API-Schlüssel ungültig oder ohne Berechtigung','API キーが無効か権限がありません'],
+e_rate:['請求太頻繁或額度不足','请求太频繁或额度不足','Too many requests or out of credit','Trop de requêtes ou crédit épuisé','Zu viele Anfragen oder kein Guthaben','リクエスト過多または残高不足'],
+e_model:['找不到這個模型或接口','找不到这个模型或接口','Model or address not found','Modèle ou adresse introuvable','Modell oder Adresse nicht gefunden','モデルまたはアドレスが見つかりません'],
+e_net:['連不上（檢查網絡或代理）','连不上（检查网络或代理）','Can’t connect (check network or proxy)','Connexion impossible (réseau/proxy)','Keine Verbindung (Netz/Proxy prüfen)','接続できません（ネットワーク・プロキシを確認）'],
+e_timeout:['超時','超时','Timed out','Délai dépassé','Zeitüberschreitung','タイムアウト'],
+e_refusal:['模型拒絕了這個請求','模型拒绝了这个请求','The model declined the request','Le modèle a refusé','Das Modell hat abgelehnt','モデルが要求を拒否しました'],
+e_badjson:['模型返回的內容看不懂','模型返回的内容看不懂','The model’s reply couldn’t be read','Réponse du modèle illisible','Antwort des Modells unlesbar','モデルの応答を解釈できません'],
+e_long:['返回內容太長被截斷','返回内容太长被截断','Reply was cut off (too long)','Réponse tronquée','Antwort abgeschnitten','応答が長すぎて途中で切れました'],
+e_http:['接口出錯','接口出错','API error','Erreur API','API-Fehler','API エラー'],
+e_read:['讀不了頁面','读不了页面','Couldn’t read the page','Lecture de la page impossible','Seite nicht lesbar','ページを読み取れません'],
+e_bad:['參數不對','参数不对','Bad request','Requête invalide','Ungültige Anfrage','不正なリクエスト'],
 cat_greet:['問候寒暄','问候寒暄','Greetings','Salutations','Begrüßung','あいさつ'],
 cat_site:['現場施工','现场施工','On site','Sur site','Vor Ort','現場作業'],
 cat_safety:['安全','安全','Safety','Sécurité','Sicherheit','安全'],
@@ -196,7 +295,7 @@ const fmtNum=(v,d=2)=>{if(v==null||v==='')return '';try{return new Intl.NumberFo
 /* ================= local store (same calls as the web version's shared db) ================= */
 function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function localDb(initial){
-  const data={files:{},config:{},bom:{},phrases:{}};
+  const data={files:{},config:{},bom:{},phrases:{},compare:{}};
   for(const c in data)if(initial&&initial[c]&&typeof initial[c]==='object')data[c]=initial[c];
   const listeners={};
   const notify=c=>(listeners[c]||[]).forEach(fn=>{try{fn()}catch(e){console.error(e)}});
@@ -268,14 +367,14 @@ function applyStatic(){
 }
 $('#lang').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('tw-lang',lang)}catch(err){}applyStatic();renderAll()});
 function setView(v){
-  if(!['files','bom','phrases'].includes(v))v='files';
-  ['files','bom','phrases'].forEach(x=>{$('#v-'+x).hidden=x!==v});
+  if(!VIEWS.includes(v))v='files';
+  VIEWS.forEach(x=>{$('#v-'+x).hidden=x!==v});
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
   try{localStorage.setItem('tw-view',v)}catch(e){}
 }
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
-function renderData(){renderFiles();renderBom();renderPhrases()}
-function renderAll(){renderData();renderRecent();renderFileForm();renderBomPanel();renderPhraseForm()}
+function renderData(){renderFiles();renderBom();renderPhrases();renderCompare()}
+function renderAll(){renderData();renderRecent();renderFileForm();renderBomPanel();renderPhraseForm();renderCmpFilters();renderCmpSet()}
 const emptyBox=(msg,actions)=>`<div class="empty">${S.loading?esc(t('loading')):esc(msg)}${actions&&!S.loading?`<div class="actions">${actions}</div>`:''}</div>`;
 
 $('#d-export').onclick=async()=>{try{const p=await window.api.exportData();if(p)toast(t('dExported',{p}))}catch(e){toast(t('saveFail'))}};
@@ -302,7 +401,7 @@ function hl(s,q){
   return out+esc(s.slice(pos));
 }
 const fmtTime=ms=>{try{return new Intl.DateTimeFormat(lang,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(ms))}catch(e){return ''}};
-const curView=()=>['files','bom','phrases'].find(v=>!$('#v-'+v).hidden)||'files';
+const curView=()=>VIEWS.find(v=>!$('#v-'+v).hidden)||'files';
 const isLocal=p=>/^[a-z]:[\\/]/i.test(p);
 function newRoot(p){return {path:p||'',items:null,keys:null,names:null,files:0,dirs:0,truncated:0,scanning:false,error:'',at:0}}
 const joinP=(root,rel,name)=>[root.replace(/[\\/]+$/,''),rel,name].filter(Boolean).join(root.includes('/')&&!root.includes('\\')?'/':'\\');
@@ -696,7 +795,7 @@ function rowDetail(r){
   else{const priced=same.filter(x=>x.price!=null);const low=priced.length?Math.min(...priced.map(x=>x.price)):null;
     h+=`<div class="tblwrap" style="border:0"><table><thead><tr><th>${esc(t('f_date'))}</th><th>${esc(t('f_supplier'))}</th><th class="n">${esc(t('f_price'))}</th><th class="n">${esc(t('f_qty'))}</th><th>${esc(t('f_project'))}</th><th>${esc(t('f_po'))}</th></tr></thead><tbody>${same.slice().sort((a,b)=>(a.price??Infinity)-(b.price??Infinity)).map(x=>`<tr class="${x.price!=null&&x.price===low?'low':''}"><td class="mono">${esc(x.date||'')}</td><td>${esc(x.supplier||'')}</td><td class="n">${x.price!=null?fmtNum(x.price):''}${x.currency?' '+esc(x.currency):''}${x.price!=null&&x.price===low?` <span class="pill ok">${esc(t('bLowest'))}</span>`:''}</td><td class="n">${x.qty!=null?fmtNum(x.qty):''}</td><td>${esc(x.project||'')}</td><td class="mono">${esc(x.po||'')}</td></tr>`).join('')}</tbody></table></div>`}
   h+='</div>';
-  h+=`<div class="formfoot">${conf?`<button class="btn sm danger" data-act="row-del-yes" data-k="${esc(r._k)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:`<button class="btn sm" data-act="row-edit" data-k="${esc(r._k)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="row-del" data-k="${esc(r._k)}">${esc(t('del'))}</button>`}</div>`;
+  h+=`<div class="formfoot">${conf?`<button class="btn sm danger" data-act="row-del-yes" data-k="${esc(r._k)}">${esc(t('confirmDel'))}</button><button class="btn sm" data-act="unconfirm">${esc(t('cancel'))}</button>`:`${r.model||r.code?`<button class="btn sm" data-act="bom-cmp" data-text="${esc(r.model||r.code)}">${esc(t('bCmp'))}</button>`:''}<button class="btn sm" data-act="row-edit" data-k="${esc(r._k)}">${esc(t('edit'))}</button><button class="btn sm ghost" data-act="row-del" data-k="${esc(r._k)}">${esc(t('del'))}</button>`}</div>`;
   return h;
 }
 $('#b-q').addEventListener('input',e=>{S.bQ=e.target.value.trim();S.bLimit=200;renderBom()});
@@ -853,6 +952,216 @@ async function savePhrase(){
 $('#p-q').addEventListener('input',e=>{S.pQ=e.target.value.trim();renderPhrases()});
 $('#p-add').onclick=()=>{S.pForm={};renderPhraseForm()};
 
+/* ================= PRICE COMPARISON ================= */
+// Each chosen platform is searched in its own background window; the listings it shows are read,
+// the model turns each one into price / store / sales / rating, the filters below apply here,
+// and the model picks the best of the cheapest listings that pass.
+const PFS=['lcsc','taobao','jd','a1688','pdd'];
+const PRESETS={
+ claude:{kind:'anthropic',baseURL:'',model:'claude-opus-5-5'},
+ deepseek:{kind:'openai',baseURL:'https://api.deepseek.com/v1',model:'deepseek-chat'},
+ qwen:{kind:'openai',baseURL:'https://dashscope.aliyuncs.com/compatible-mode/v1',model:'qwen-plus'},
+ kimi:{kind:'openai',baseURL:'https://api.moonshot.cn/v1',model:'moonshot-v1-32k'},
+ other:{kind:'openai',baseURL:'',model:''},
+};
+const C={pfs:new Set(PFS),hist:[],run:null,ai:null,setOpen:false,setMsg:null,setBusy:false,showOut:false,
+ f:{exact:true,official:false,minRate:'',minSales:'',strict:false,sort:'price',extra:''}};
+try{const v=JSON.parse(localStorage.getItem('tw-cpf')||'null');if(Array.isArray(v))C.pfs=new Set(v.filter(x=>PFS.includes(x)))}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('tw-cf')||'null');if(v&&typeof v==='object')Object.keys(C.f).forEach(k=>{if(typeof v[k]===typeof C.f[k])C.f[k]=v[k]})}catch(e){}
+const saveCF=()=>{try{localStorage.setItem('tw-cf',JSON.stringify(C.f));localStorage.setItem('tw-cpf',JSON.stringify([...C.pfs]))}catch(e){}};
+const pfName=p=>t('pf_'+p);
+const spin='<span class="spin" aria-hidden="true"></span>';
+function errText(r){const c=(r&&r.code)||'net';let s=t('e_'+c);if(['http','net','read'].includes(c)&&r.detail)s+='：'+String(r.detail).replace(/\s+/g,' ').slice(0,140);return s}
+const allItems=R=>R?Object.values(R.pf).flatMap(P=>P.items||[]):[];
+const busyRun=R=>!!R&&Object.values(R.pf).some(P=>P.st==='load'||P.st==='read');
+// Why a listing is left out under the current filters (empty: it passes).
+function why(it){const F=C.f,w=[];
+  if(it.match==='no')w.push('noMatch');else if(F.exact&&it.match!=='exact')w.push('similar');
+  if(it.price==null)w.push('noPrice');
+  const mr=parseFloat(F.minRate),ms=parseFloat(F.minSales);
+  if(mr>0){if(it.ratingPct==null){if(F.strict)w.push('nodata')}else if(it.ratingPct<mr)w.push('rate')}
+  if(ms>0){if(it.sales==null){if(F.strict&&!w.includes('nodata'))w.push('nodata')}else if(it.sales<ms)w.push('sales')}
+  if(F.official&&it.shopType!=='official')w.push('official');
+  return w}
+function sortItems(xs,k){
+  const v=k==='sales'?(x=>x.sales):k==='rate'?(x=>x.ratingPct):(x=>x.price);const d=k==='price'?1:-1;
+  return xs.slice().sort((a,b)=>{const x=v(a),y=v(b);if(x==null&&y==null)return (a.price??Infinity)-(b.price??Infinity);if(x==null)return 1;if(y==null)return -1;return (x-y)*d||(a.price??Infinity)-(b.price??Infinity)});
+}
+// The AI's pick while it still passes the filters; otherwise the cheapest listing that does.
+function bestOf(R){
+  const items=allItems(R),byId=Object.fromEntries(items.map(x=>[x.id,x])),P=R&&R.pick;
+  const okAlts=ids=>(ids||[]).map(i=>byId[i]).filter(x=>x&&!why(x).length);
+  if(P&&P.best&&byId[P.best]&&!why(byId[P.best]).length)return {it:byId[P.best],ai:true,reason:P.reason,alts:okAlts(P.alts)};
+  const ok=sortItems(items.filter(x=>!why(x).length),'price');
+  return ok.length?{it:ok[0],ai:false,err:P&&P.err,alts:ok.slice(1,3)}:null;
+}
+function bomLow(q){const k=normH(q);if(!k)return null;const xs=S.rows.filter(r=>r.price!=null&&modelKey(r)===k);return xs.length?xs.reduce((a,b)=>b.price<a.price?b:a):null}
+const money=v=>v==null?'—':'¥'+fmtNum(v,4);
+
+async function startRun(){
+  const q=$('#c-q').value.trim(),qty=Math.max(1,Math.round(+$('#c-qty').value||1));
+  if(!q){$('#c-q').focus();return}
+  if(!C.ai||!C.ai.hasKey||!C.ai.model){C.setOpen=true;renderCmpSet();toast(t('cNoAI'));return}
+  const pfs=PFS.filter(p=>C.pfs.has(p));if(!pfs.length){toast(t('cNoPf'));return}
+  const R=C.run={id:newId(),q,qty,at:Date.now(),pf:Object.fromEntries(pfs.map(p=>[p,{st:'load',items:[],n:0,err:null}])),pick:null,picking:false};
+  C.showOut=false;renderCompare();
+  await Promise.all(pfs.map(p=>runPf(R,p,false)));
+  await doPick(R);
+}
+async function runPf(R,p,reuse){
+  const P=R.pf[p];Object.assign(P,{st:'load',err:null});if(C.run===R)renderCmpStatus();
+  const r=await window.api.shopSearch(p,R.q,{reuse}).catch(e=>({ok:false,code:'read',detail:String(e)}));
+  if(!r.ok){P.st=r.code==='login'?'need':r.code==='empty'?'empty':'fail';P.err=P.st==='fail'?r:null;P.items=[];if(C.run===R)renderCompare();return}
+  P.st='read';P.n=r.items.length;if(C.run===R)renderCmpStatus();
+  const x=await window.api.aiExtract({pf:p,q:R.q,qty:R.qty,cards:r.items}).catch(e=>({ok:false,code:'net',detail:String(e)}));
+  if(!x.ok){P.st='aifail';P.err=x;P.items=[];if(C.run===R)renderCompare();return}
+  P.st='done';P.items=x.items.map(it=>Object.assign(it,{pf:p}));if(C.run===R)renderCompare();
+}
+// After a sign-in or check (reuse: read the page as it is) or a plain retry.
+async function againPf(p,reuse){const R=C.run;if(!R||!R.pf[p])return;await runPf(R,p,reuse);await doPick(R)}
+async function doPick(R){
+  if(!R||busyRun(R))return;
+  const ok=sortItems(allItems(R).filter(x=>!why(x).length),'price');
+  if(!ok.length){R.pick=null;await saveRun(R);if(C.run===R)renderCompare();return}
+  R.picking=true;if(C.run===R)renderCmpBest();
+  const cands=ok.slice(0,15).map(x=>({id:x.id,pf:x.pf,title:x.title,price:x.price,shop:x.shop,shopType:x.shopType,sales:x.sales,ratingPct:x.ratingPct,reviews:x.reviews,match:x.match,stock:x.stock,note:x.note}));
+  const r=await window.api.aiPick({q:R.q,qty:R.qty,lang,extra:C.f.extra,cands}).catch(e=>({ok:false,code:'net',detail:String(e)}));
+  R.picking=false;
+  R.pick=r.ok?{best:r.best,alts:r.alts,reason:r.reason}:{err:{code:r.code,detail:r.detail}};
+  await saveRun(R);if(C.run===R)renderCompare();
+}
+// Each check is kept (newest 30) so it can be looked at again without searching again.
+async function saveRun(R){
+  const b=bestOf(R);
+  const doc={q:R.q,qty:R.qty,at:R.at,best:b?b.it.price:null,pick:R.pick||null,
+    pf:Object.fromEntries(Object.entries(R.pf).map(([p,P])=>[p,{st:busyRun({pf:{p:P}})?'fail':P.st,n:P.n||0,err:P.err||null,items:P.items||[]}]))};
+  if(!await W(()=>S.db.doc('compare/'+R.id).set(doc)))return;
+  for(const h of C.hist.slice().sort((a,b)=>b.at-a.at).slice(30))await W(()=>S.db.doc('compare/'+h.id).delete());
+}
+
+function renderCompare(){renderCmpSide();renderCmpStatus();renderCmpBest();renderCmpList()}
+function renderCmpSide(){
+  $('#c-pfs').innerHTML=PFS.map(p=>`<div class="catrow"><button class="cat" data-act="c-pf" data-pf="${p}" aria-pressed="${C.pfs.has(p)}"><span class="ck" aria-hidden="true">✓</span><span class="nm">${esc(pfName(p))}</span></button><button class="btn sm ghost" data-act="c-login" data-pf="${p}">${esc(t('cLogin'))}</button></div>`).join('');
+  const hs=C.hist.slice().sort((a,b)=>b.at-a.at);
+  $('#c-hist').innerHTML=hs.length?hs.map(h=>`<div class="catrow"><button class="cat" data-act="c-hist" data-id="${esc(h.id)}" aria-pressed="${!!C.run&&C.run.id===h.id}" title="${esc(h.q)}"><span class="nm">${esc(h.q)}<br><span class="mono" style="font-size:11px;color:var(--faint)">${fmtDate(h.at)} ${fmtTime(h.at)}</span></span><span class="n">${h.best!=null?esc(money(h.best)):''}</span></button><button class="cat-x" data-act="c-hist-del" data-id="${esc(h.id)}" title="${esc(t('del'))}" aria-label="${esc(t('del'))}">×</button></div>`).join(''):`<div class="ctip">${esc(t('cHistNone'))}</div>`;
+}
+function renderCmpSet(){
+  const box=$('#c-setp');if(!C.setOpen){box.innerHTML='';return}
+  const a=C.ai||{},pre=PRESETS[a.preset]?a.preset:(a.kind==='openai'?'other':'claude'),P=PRESETS[pre];
+  box.innerHTML=`<div class="panel"><h4>${esc(t('sTitle'))}</h4><div class="formgrid">
+    <label>${esc(t('sProv'))}<select class="field" id="cs-pre">${Object.keys(PRESETS).map(k=>`<option value="${k}" ${k===pre?'selected':''}>${esc(t('sp_'+k))}</option>`).join('')}</select></label>
+    <label>${esc(t('sModel'))}<input class="field mono" id="cs-model" value="${esc(a.model||P.model)}" autocomplete="off"></label>
+    <label class="wide">${esc(t('sBase'))}<input class="field mono" id="cs-base" value="${esc(a.model?a.baseURL:P.baseURL)}" placeholder="${pre==='claude'?esc(t('sBaseClaude')):''}" autocomplete="off"></label>
+    <label class="wide">API Key<input class="field mono" id="cs-key" type="password" autocomplete="off" placeholder="${a.hasKey?esc(t('sKeyKeep')):''}"></label>
+  </div><div class="formfoot"><span class="hint">${esc(t('sKeyTip'))}</span>${C.setMsg?`<span class="smsg ${C.setMsg.ok?'ok':'bad'}">${esc(C.setMsg.text)}</span>`:''}${C.setBusy?spin:''}
+    <button class="btn" data-act="cs-test" ${C.setBusy?'disabled':''}>${esc(t('sTest'))}</button><button class="btn primary" data-act="cs-save" ${C.setBusy?'disabled':''}>${esc(t('save'))}</button><button class="btn ghost" data-act="cs-close">${esc(t('cancel'))}</button></div></div>`;
+}
+async function saveCmpSet(){
+  const pre=$('#cs-pre').value,P=PRESETS[pre]||PRESETS.other;
+  try{C.ai=await window.api.aiSet({kind:P.kind,preset:pre,baseURL:$('#cs-base').value.trim(),model:$('#cs-model').value.trim(),key:$('#cs-key').value});return true}
+  catch(e){C.setMsg={ok:false,text:t('e_nobase')};renderCmpSet();return false}
+}
+function renderCmpFilters(){
+  const F=C.f;
+  $('#c-filters').innerHTML=`<div class="panel filt">
+    <label><input type="checkbox" data-cf="exact" ${F.exact?'checked':''}>${esc(t('cExact'))}</label>
+    <label><input type="checkbox" data-cf="official" ${F.official?'checked':''}>${esc(t('cOfficial'))}</label>
+    <label>${esc(t('cMinRate'))}<input class="field mono" type="number" min="0" max="100" data-cf="minRate" value="${esc(F.minRate)}"></label>
+    <label>${esc(t('cMinSales'))}<input class="field mono" type="number" min="0" data-cf="minSales" value="${esc(F.minSales)}"></label>
+    <label><input type="checkbox" data-cf="strict" ${F.strict?'checked':''}>${esc(t('cStrict'))}</label>
+    <label>${esc(t('cSort'))}<select class="field" data-cf="sort">${[['price','cSortPrice'],['sales','cSortSales'],['rate','cSortRate']].map(([v,k])=>`<option value="${v}" ${F.sort===v?'selected':''}>${esc(t(k))}</option>`).join('')}</select></label>
+    <label class="wide">${esc(t('cExtra'))}<input class="field" data-cf="extra" value="${esc(F.extra)}" placeholder="${esc(t('cExtraPh'))}"></label>
+  </div>`;
+}
+const pfBtn=(act,p,label,cls)=>`<button class="btn sm ${cls||''}" data-act="${act}" data-pf="${p}">${esc(label)}</button>`;
+function renderCmpStatus(){
+  const R=C.run,box=$('#c-status');if(!R){box.innerHTML='';return}
+  box.innerHTML=`<div class="cst">${Object.entries(R.pf).map(([p,P])=>{let sx='',cls='',acts='';
+    if(P.st==='load')sx=spin+esc(t('st_load'));
+    else if(P.st==='read')sx=spin+esc(t('st_read',{n:P.n}));
+    else if(P.st==='need'){sx=esc(t('st_need'));cls='warn';acts=pfBtn('c-show',p,t('cShow'))+pfBtn('c-cont',p,t('cGoOn'),'primary')}
+    else if(P.st==='empty'){sx=esc(t('st_empty'));acts=pfBtn('c-show',p,t('cShow'),'ghost')+pfBtn('c-retry',p,t('cRetry'))}
+    else if(P.st==='fail'||P.st==='aifail'){sx=esc(t(P.st==='aifail'?'st_ai':'st_fail',{e:errText(P.err)}));cls='bad';acts=pfBtn('c-show',p,t('cShow'),'ghost')+pfBtn('c-retry',p,t('cRetry'))}
+    else{sx=esc(t('st_done',{n:P.items.length,m:P.items.filter(x=>!why(x).length).length}));cls='ok';acts=pfBtn('c-show',p,t('cShow'),'ghost')}
+    return `<div class="cstr" data-cpf="${p}"><span class="pn">${esc(pfName(p))}</span><span class="sx ${cls}">${sx}</span><span class="fact">${acts}</span></div>`}).join('')}</div>`;
+}
+const metaLine=it=>[it.shop?esc(it.shop)+(it.shopType==='official'?` <span class="pill ok">${esc(t('cOfficialTag'))}</span>`:''):'',
+  it.salesText||it.sales!=null?esc(t('cColSales'))+' '+esc(it.salesText||fmtNum(it.sales,0)):'',
+  it.ratingPct!=null||it.ratingText?esc(t('cColRate'))+' '+esc(it.ratingPct!=null?fmtNum(it.ratingPct,1)+'%':it.ratingText):'',
+  it.stock?esc(it.stock):''].filter(Boolean).map(s=>`<span>${s}</span>`).join('');
+function renderCmpBest(){
+  const R=C.run,box=$('#c-best');if(!R){box.innerHTML='';return}
+  const busy=busyRun(R),b=bestOf(R),low=bomLow(R.q);
+  const bom=low?`<div class="alts">${esc(t('cHistBom',{p:fmtNum(low.price,4)+(low.currency?' '+low.currency:''),s:low.supplier||'—',d:low.date||'—'}))}</div>`:'';
+  if(!b){box.innerHTML=busy?'':`<div class="cbest none">${esc(t('cNone'))}${bom}</div>`;return}
+  const it=b.it;
+  const lab=b.ai?`${esc(t('cBest'))} · ${esc(t('cByAI'))}`:esc(t('cByPrice'));
+  const why1=R.picking?`<div class="why">${spin}${esc(t('cPicking'))}</div>`:b.ai&&b.reason?`<div class="why">${esc(b.reason)}</div>`:b.err?`<div class="why warn">${esc(t('cPickFail',{e:errText(b.err)}))}</div>`:'';
+  const alts=b.alts.length?`<div class="alts">${esc(t('cAlt'))} ${b.alts.map(x=>`<span class="link" data-act="c-open" data-text="${esc(x.url)}">${esc(pfName(x.pf))} · ${esc(money(x.price))}${x.shop?' · '+esc(x.shop):''}</span>`).join('　')}</div>`:'';
+  box.innerHTML=`<div class="cbest"><div class="lab">${lab}<span class="pill plain">${esc(pfName(it.pf))}</span>${it.match==='similar'?`<span class="pill warn">${esc(t('w_similar'))}</span>`:''}</div>
+    <div class="pr">${esc(money(it.price))}</div>
+    <div class="ti">${esc(it.title)}</div><div class="mt">${metaLine(it)}${it.note?`<span>${esc(it.note)}</span>`:''}</div>
+    ${why1}<div class="acts"><button class="btn sm primary" data-act="c-open" data-text="${esc(it.url)}">${esc(t('cOpenItem'))}</button><button class="btn sm ghost" data-act="c-copy" data-text="${esc(it.url)}">${esc(t('cCopyLink'))}</button>${!busy&&!R.picking?`<button class="btn sm ghost" data-act="c-repick">${esc(t('cRepick'))}</button>`:''}</div>${alts}${bom}</div>`;
+}
+function renderCmpList(){
+  const R=C.run,box=$('#c-list'),cnt=$('#c-count');
+  if(!R){cnt.innerHTML='';box.innerHTML=emptyBox(t('cEmpty'));return}
+  const items=allItems(R);
+  if(!items.length){cnt.innerHTML='';box.innerHTML=busyRun(R)?'':emptyBox(t('cNoItems'));return}
+  const b=bestOf(R),bid=b&&b.it.id,okN=items.filter(x=>!why(x).length).length,outN=items.length-okN;
+  cnt.innerHTML=`<span>${esc(t('cCount',{n:items.length,m:okN}))}</span>${outN?`<button class="btn sm ghost" data-act="c-out">${esc(C.showOut?t('cHideOut'):t('cShowOut',{n:outN}))}</button>`:''}<span class="sp"></span><button class="btn sm ghost" data-act="c-exp">${esc(t('bExport'))}</button>`;
+  const xs=sortItems(items.filter(x=>C.showOut||!why(x).length),C.f.sort);
+  if(!xs.length){box.innerHTML=emptyBox(t('cNone'));return}
+  box.innerHTML=`<div class="tblwrap"><table class="ctbl"><thead><tr><th>${esc(t('cPf'))}</th><th>${esc(t('cColTitle'))}</th><th>${esc(t('cColShop'))}</th><th class="n">${esc(t('cColPrice'))}</th><th class="n">${esc(t('cColSales'))}</th><th class="n">${esc(t('cColRate'))}</th><th></th></tr></thead><tbody>${xs.map(it=>{const w=why(it);
+    return `<tr class="${w.length?'out':''} ${it.id===bid?'best':''}"><td style="white-space:nowrap">${esc(pfName(it.pf))}</td>
+      <td class="ctitle"><span class="link" data-act="c-open" data-text="${esc(it.url)}" title="${esc(it.title)}">${esc(it.title)}</span>${it.note||w.length||it.match==='similar'?`<div class="cnote">${w.map(k=>`<span class="pill warn">${esc(t('w_'+k))}</span>`).join('')}${!w.length&&it.match==='similar'?`<span class="pill plain">${esc(t('w_similar'))}</span>`:''}${it.note?esc(it.note):''}</div>`:''}</td>
+      <td>${esc(it.shop||'—')}${it.shopType==='official'?` <span class="pill ok">${esc(t('cOfficialTag'))}</span>`:''}</td>
+      <td class="n">${esc(money(it.price))}</td><td class="n">${esc(it.salesText||(it.sales!=null?fmtNum(it.sales,0):'—'))}</td>
+      <td class="n" title="${it.reviews!=null?esc(fmtNum(it.reviews,0)):''}">${esc(it.ratingPct!=null?fmtNum(it.ratingPct,1)+'%':(it.ratingText||'—'))}</td>
+      <td><button class="btn sm ghost" data-act="c-open" data-text="${esc(it.url)}">${esc(t('fOpen'))}</button></td></tr>`}).join('')}</tbody></table></div>`;
+}
+async function exportCmp(){
+  const R=C.run;if(!R||!window.XLSX)return;
+  const xs=sortItems(allItems(R).filter(x=>C.showOut||!why(x).length),C.f.sort);if(!xs.length)return;
+  const head=[t('cPf'),t('cColTitle'),t('cColMatch'),t('cColShop'),t('cColPrice'),t('cColSales'),t('cColRate'),t('cExtra'),'URL'];
+  const aoa=[head].concat(xs.map(x=>[pfName(x.pf),x.title,x.match==='exact'?'✓':t(x.match==='no'?'w_noMatch':'w_similar'),x.shop||'',x.price??'',x.salesText||(x.sales??''),x.ratingPct!=null?x.ratingPct+'%':(x.ratingText||''),[why(x).map(k=>t('w_'+k)).join('、'),x.note].filter(Boolean).join('；'),x.url]));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[12,50,10,24,10,10,10,24,40].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Prices');
+  const name=(t('tabCmp')+'-'+R.q).replace(/[\\/:*?"<>|]/g,'_').slice(0,60)+'.xlsx';
+  try{const p=await window.api.saveFile(name,new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'})));if(p)toast(t('dExported',{p}))}catch(e){console.error(e);toast(t('saveFail'))}
+}
+$('#c-go').onclick=()=>startRun();
+$('#c-set').onclick=()=>{C.setOpen=!C.setOpen;C.setMsg=null;renderCmpSet()};
+['#c-q','#c-qty'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startRun()}}));
+$('#c-filters').addEventListener('input',e=>{const k=e.target.dataset.cf;if(!k)return;C.f[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;saveCF();if(k!=='extra'){renderCmpStatus();renderCmpBest();renderCmpList()}});
+$('#c-setp').addEventListener('change',e=>{if(e.target.id!=='cs-pre')return;const P=PRESETS[e.target.value];if(!P)return;$('#cs-model').value=P.model;$('#cs-base').value=P.baseURL;$('#cs-base').placeholder=e.target.value==='claude'?t('sBaseClaude'):''});
+async function cmpClick(d){
+  switch(d.act){
+    case 'c-pf':if(C.pfs.has(d.pf))C.pfs.delete(d.pf);else C.pfs.add(d.pf);saveCF();renderCmpSide();break;
+    case 'c-login':window.api.shopLogin(d.pf);break;
+    case 'c-show':window.api.shopShow(d.pf,C.run&&C.run.q);break;
+    case 'c-cont':againPf(d.pf,true);break;
+    case 'c-retry':againPf(d.pf,false);break;
+    case 'c-repick':doPick(C.run);break;
+    case 'c-open':{const r=await window.api.open(d.text).catch(()=>null);if(!r||!r.ok)toast(t('openFail',{e:(r&&r.reason)||''}));break}
+    case 'c-copy':copyText(d.text);break;
+    case 'c-out':C.showOut=!C.showOut;renderCmpList();break;
+    case 'c-exp':exportCmp();break;
+    case 'c-hist':{const h=C.hist.find(x=>x.id===d.id);if(!h)break;
+      C.run=JSON.parse(JSON.stringify({id:h.id,q:h.q,qty:h.qty||1,at:h.at,pf:h.pf||{},pick:h.pick||null,picking:false}));
+      $('#c-q').value=h.q;$('#c-qty').value=h.qty||1;C.showOut=false;renderCompare();break}
+    case 'c-hist-del':if(await W(()=>S.db.doc('compare/'+d.id).delete())&&C.run&&C.run.id===d.id){C.run=null;renderCompare()}break;
+    case 'cs-close':C.setOpen=false;C.setMsg=null;renderCmpSet();break;
+    case 'cs-save':if(await saveCmpSet()){C.setOpen=false;C.setMsg=null;renderCmpSet();toast(t('saved'))}break;
+    case 'cs-test':{if(!await saveCmpSet())break;C.setBusy=true;C.setMsg=null;renderCmpSet();
+      const r=await window.api.aiTest().catch(e=>({ok:false,code:'net',detail:String(e)}));
+      C.setBusy=false;C.setMsg=r.ok?{ok:true,text:t('sTestOk',{m:r.model})}:{ok:false,text:t('sTestFail',{e:errText(r)})};renderCmpSet();break}
+    case 'bom-cmp':location.hash='#compare';$('#c-q').value=d.text;$('#c-q').focus();break;
+    default:return false;
+  }
+  return true;
+}
+
 /* ================= clicks ================= */
 document.addEventListener('click',async e=>{
   const el=e.target.closest('[data-act],[data-fcat],[data-tag],[data-bb],[data-sort],[data-row],[data-pcat],[data-plang]');if(!el)return;
@@ -864,6 +1173,7 @@ document.addEventListener('click',async e=>{
   if(d.pcat){S.pCat=d.pcat;renderPhrases();return}
   if(d.plang){if(S.pShow.has(d.plang)){if(S.pShow.size>1)S.pShow.delete(d.plang)}else S.pShow.add(d.plang);try{localStorage.setItem('tw-pshow',JSON.stringify([...S.pShow]))}catch(err){}renderPhrases();return}
   if(d.row&&!d.act){S.bOpen=S.bOpen===d.row?null:d.row;S.confirm=null;renderBom();return}
+  if(d.act&&await cmpClick(d))return;
   const id=d.id;
   switch(d.act){
     case 'copy':copyText(d.text);break;
@@ -920,15 +1230,15 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.r,[role="button"]')){e.preventDefault();e.target.click()}});
 
-// Shortcuts: Ctrl+F search · Ctrl+N new · Ctrl+1/2/3 tabs · F5 refresh · Esc cancel
+// Shortcuts: Ctrl+F search · Ctrl+N new · Ctrl+1/2/3/4 tabs · F5 refresh · Esc cancel
 document.addEventListener('keydown',e=>{
-  const v=curView(),sq=$({files:'#f-q',bom:'#b-q',phrases:'#p-q'}[v]);
+  const v=curView(),sq=$({files:'#f-q',bom:'#b-q',compare:'#c-q',phrases:'#p-q'}[v]);
   const inField=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey){
     const k=e.key.toLowerCase();
     if(k==='f'||k==='k'){e.preventDefault();sq.focus();sq.select();return}
-    if(k==='n'){e.preventDefault();$({files:'#f-add',bom:'#b-add',phrases:'#p-add'}[v]).click();return}
-    if(k==='1'||k==='2'||k==='3'){e.preventDefault();location.hash='#'+['files','bom','phrases'][+k-1];return}
+    if(k==='n'){e.preventDefault();if(v==='compare'){sq.focus();sq.select()}else $({files:'#f-add',bom:'#b-add',phrases:'#p-add'}[v]).click();return}
+    if(/^[1-4]$/.test(k)){e.preventDefault();location.hash='#'+VIEWS[+k-1];return}
     if(k==='r'){e.preventDefault();refreshAll();return}
   }
   if(e.key==='F5'){e.preventDefault();refreshAll();return}
@@ -1004,6 +1314,8 @@ async function init(){
   db.collection('bom').onSnapshot(s=>{S.bomDocs=s.docs.map(x=>Object.assign({id:x.id},x.data()));buildBom();renderBom()});
   db.collection('phrases').onSnapshot(s=>{S.phrases=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderPhrases()});
   db.doc('config/root').onSnapshot(s=>{const v=s.exists&&s.data(),p=v&&typeof v.path==='string'?v.path:'';if(p!==S.root.path){S.root=newRoot(p);S.rootLimit=100;if(p)scanRoot(true)}renderFiles()});
+  db.collection('compare').onSnapshot(s=>{C.hist=s.docs.map(x=>Object.assign({id:x.id},x.data()));renderCmpSide()});
+  window.api.aiGet().then(a=>{C.ai=a;renderCmpSet()}).catch(e=>console.error(e));
   setTimeout(checkPaths,200);
 }
 let startView='';try{startView=localStorage.getItem('tw-view')||''}catch(e){}

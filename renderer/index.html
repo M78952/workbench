@@ -184,6 +184,48 @@ button.tag:hover{background:var(--sel);color:var(--fg)}
 .above{font-size:11px;color:var(--warn);margin-left:4px}
 td .pill{margin-left:4px}
 
+/* price comparison */
+.qty{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.qty input{width:84px}
+.ctip{font-size:12px;color:var(--faint);padding:6px 10px 0;line-height:1.55}
+.cat .ck{width:16px;height:16px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:transparent;flex:none;background:var(--surface)}
+.cat[aria-pressed="true"] .ck{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+#c-pfs .catrow .btn{flex:none}
+.filt{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px;color:var(--muted);padding:10px 14px}
+.filt label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.filt input[type=number]{width:76px}
+.filt .wide{flex:1 1 320px}
+.filt .wide input{flex:1;min-width:0}
+.cst{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.cstr{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 14px;border-top:1px solid var(--line);font-size:13px;min-height:42px}
+.cstr:first-child{border-top:0}
+.cstr .pn{font-weight:500}
+.cstr .sx{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.cstr .sx.bad{color:var(--bad)} .cstr .sx.warn{color:var(--warn)} .cstr .sx.ok{color:var(--ok)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:spin .8s linear infinite;margin-right:7px;vertical-align:-1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.spin{animation-duration:3s}}
+.cbest{background:var(--surface);border:1px solid var(--ok);box-shadow:inset 4px 0 0 var(--ok);border-radius:10px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px}
+.cbest .lab{font-size:12.5px;color:var(--ok);font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cbest .pr{grid-column:2;grid-row:1/span 3;align-self:center;text-align:right;font-family:var(--font-data);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.cbest .ti{font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.cbest .mt{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.cbest .why{grid-column:1/-1;font-size:13px;background:var(--ok-soft);border-radius:7px;padding:7px 11px}
+.cbest .why.warn{background:var(--warn-soft);color:var(--warn)}
+.cbest .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cbest .alts{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.cbest.none{display:block;border-color:var(--line);box-shadow:none;color:var(--muted)}
+.cbest.none .alts{margin-top:6px}
+#c-count{display:flex;align-items:center;gap:6px;min-height:22px}
+#c-count:empty{display:none}
+#c-count .sp{flex:1}
+.ctbl td{vertical-align:middle}
+.ctitle{max-width:440px;min-width:220px}
+.ctitle .link{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnote{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;color:var(--muted);margin-top:2px}
+.ctbl tr.out td{color:var(--faint)}
+.ctbl tr.best td{background:var(--ok-soft)}
+.smsg{font-size:12.5px} .smsg.ok{color:var(--ok)} .smsg.bad{color:var(--bad)}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .stats div{background:var(--surface);padding:10px 14px}
@@ -251,6 +293,7 @@ mark{background:var(--hl);color:inherit;border-radius:2px}
     <nav class="tabs" aria-label="views">
       <a href="#files" data-v="files" data-i="tabFiles"></a>
       <a href="#bom" data-v="bom" data-i="tabBom"></a>
+      <a href="#compare" data-v="compare" data-i="tabCmp"></a>
       <a href="#phrases" data-v="phrases" data-i="tabPh"></a>
     </nav>
     <div class="dataops">
@@ -303,6 +346,27 @@ mark{background:var(--hl);color:inherit;border-radius:2px}
       <div id="b-panel"></div>
       <div class="count" id="b-count"></div>
       <div id="b-list"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-compare" hidden>
+    <aside class="side">
+      <div><h3 data-i="cPf"></h3><div class="cats" id="c-pfs"></div><div class="ctip" data-i="cLoginTip"></div></div>
+      <div><h3 data-i="cHist"></h3><div class="cats" id="c-hist"></div></div>
+    </aside>
+    <div class="main">
+      <div class="toolbar">
+        <input class="search" id="c-q" type="search" data-ip="cQ" maxlength="120">
+        <label class="qty"><span data-i="cQty"></span><input class="field mono" id="c-qty" type="number" min="1" value="1"></label>
+        <button class="btn" id="c-set" data-i="cSet"></button>
+        <button class="btn primary" id="c-go" data-i="cGo"></button>
+      </div>
+      <div id="c-setp"></div>
+      <div id="c-filters"></div>
+      <div id="c-status"></div>
+      <div id="c-best"></div>
+      <div class="count" id="c-count"></div>
+      <div id="c-list"></div>
     </div>
   </section>
 

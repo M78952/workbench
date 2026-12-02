@@ -124,4 +124,5 @@ module.exports = async function run(win, app, mergeInto) {
   console.log('SMOKEGRP ' + JSON.stringify({ go, gerr, cfgFirstTwo: cfg }));
 
   await require('./smoke-more.js')(win, app, root);
+  await require('./smoke-cmp.js')(win, app);
 };
